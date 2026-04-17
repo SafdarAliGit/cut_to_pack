@@ -1,0 +1,151 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "format:CS-{cutting_slip_no}",
+ "creation": "2026-04-17 12:50:12.094920",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "cutting_slip_no",
+  "project",
+  "sale_order_no",
+  "article",
+  "gross_weight",
+  "dyed_subcontracting_receipt_no",
+  "column_break_0lml",
+  "challan_no",
+  "source_warehouse",
+  "date",
+  "fabric_type",
+  "cutting_wastage_percent",
+  "cutting_wastage_weight",
+  "section_break_iraf",
+  "cutting_slip_item",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Cutting Slip",
+   "print_hide": 1,
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "cutting_slip_no",
+   "fieldtype": "Data",
+   "label": "Cutting Slip No",
+   "unique": 1
+  },
+  {
+   "fieldname": "project",
+   "fieldtype": "Link",
+   "label": "Project",
+   "options": "Project"
+  },
+  {
+   "fieldname": "sale_order_no",
+   "fieldtype": "Link",
+   "label": "Sale Order No",
+   "options": "Sales Order"
+  },
+  {
+   "fieldname": "dyed_subcontracting_receipt_no",
+   "fieldtype": "Link",
+   "label": "Dyed Subcontracting Receipt No",
+   "options": "Subcontracting Receipt"
+  },
+  {
+   "fieldname": "source_warehouse",
+   "fieldtype": "Link",
+   "label": "Source Warehouse",
+   "options": "Warehouse"
+  },
+  {
+   "fieldname": "column_break_0lml",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Today",
+   "fieldname": "date",
+   "fieldtype": "Date",
+   "label": "Date"
+  },
+  {
+   "fieldname": "fabric_type",
+   "fieldtype": "Select",
+   "label": "Fabric Type",
+   "options": "\nTube\nOpen"
+  },
+  {
+   "fieldname": "cutting_wastage_percent",
+   "fieldtype": "Data",
+   "label": "Cutting Wastage %"
+  },
+  {
+   "fieldname": "cutting_wastage_weight",
+   "fieldtype": "Data",
+   "label": "Cutting Wastage Weight"
+  },
+  {
+   "fieldname": "section_break_iraf",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "cutting_slip_item",
+   "fieldtype": "Table",
+   "label": "Cutting Slip Item",
+   "options": "Cutting Slip Item"
+  },
+  {
+   "depends_on": "eval: doc.sale_order_no",
+   "fieldname": "article",
+   "fieldtype": "Link",
+   "label": "Article",
+   "options": "Item"
+  },
+  {
+   "default": "0",
+   "fieldname": "gross_weight",
+   "fieldtype": "Float",
+   "label": "Gross Weight"
+  },
+  {
+   "fieldname": "challan_no",
+   "fieldtype": "Data",
+   "label": "Challan No"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-04-17 21:59:17.880103",
+ "modified_by": "Administrator",
+ "module": "Cut To Pack",
+ "name": "Cutting Slip",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
