@@ -75,10 +75,10 @@
    "label": "Date"
   },
   {
+   "fetch_from": "dyed_subcontracting_receipt_no.custom_fabric_type",
    "fieldname": "fabric_type",
-   "fieldtype": "Select",
-   "label": "Fabric Type",
-   "options": "\nTube\nOpen"
+   "fieldtype": "Data",
+   "label": "Fabric Type"
   },
   {
    "fieldname": "cutting_wastage_percent",
@@ -109,21 +109,22 @@
   },
   {
    "default": "0",
+   "fetch_from": "article.custom_gross_weight",
    "fieldname": "gross_weight",
    "fieldtype": "Float",
    "label": "Gross Weight"
   },
   {
+   "fetch_from": "dyed_subcontracting_receipt_no.custom_challan_no",
    "fieldname": "challan_no",
    "fieldtype": "Data",
    "label": "Challan No"
   }
  ],
- "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-04-17 21:59:17.880103",
+ "modified": "2026-04-17 22:33:35.299516",
  "modified_by": "Administrator",
  "module": "Cut To Pack",
  "name": "Cutting Slip",
@@ -144,7 +145,6 @@
    "write": 1
   }
  ],
- "row_format": "Dynamic",
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": []
