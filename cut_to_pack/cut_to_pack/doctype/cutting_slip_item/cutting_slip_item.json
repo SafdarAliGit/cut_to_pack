@@ -10,9 +10,11 @@
   "fabric_lot_no",
   "supplier",
   "qty",
+  "column_break_ejslh",
   "dia",
   "guage",
-  "color"
+  "color",
+  "gross_weight"
  ],
  "fields": [
   {
@@ -40,8 +42,7 @@
    "fieldname": "qty",
    "fieldtype": "Float",
    "in_list_view": 1,
-   "label": "Qty",
-   "read_only": 1
+   "label": "Qty"
   },
   {
    "fieldname": "dia",
@@ -63,19 +64,26 @@
    "in_list_view": 1,
    "label": "Color",
    "read_only": 1
+  },
+  {
+   "fieldname": "gross_weight",
+   "fieldtype": "Float",
+   "label": " Gross Weight Per Pcs"
+  },
+  {
+   "fieldname": "column_break_ejslh",
+   "fieldtype": "Column Break"
   }
  ],
- "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-04-17 21:23:30.392917",
+ "modified": "2026-04-22 22:54:45.399290",
  "modified_by": "Administrator",
  "module": "Cut To Pack",
  "name": "Cutting Slip Item",
  "owner": "Administrator",
  "permissions": [],
- "row_format": "Dynamic",
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": []

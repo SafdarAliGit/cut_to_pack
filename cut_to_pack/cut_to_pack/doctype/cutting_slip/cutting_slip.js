@@ -80,7 +80,38 @@ frappe.ui.form.on('Cutting Slip', {
                 });
 
                 frm.refresh_field("cutting_slip_item");
+                calculate_total_qty(frm);
             }
         });
+    },
+    cutting_wastage_percent:function(frm){
+        calculate_total_qty(frm);
     }
 });
+
+frappe.ui.form.on("Cutting Slip Item", {
+    gross_weight(frm, cdt, cdn) {
+        calculate_total_qty(frm);
+    },
+    cutting_slip_item_remove(frm,cdt,cdn){
+        calculate_total_qty(frm);
+    }
+});
+
+function calculate_total_qty(frm) {
+    let total_qty = 0;
+    let total_gross_weight = 0;
+    frm.doc.cutting_slip_item.forEach(function(row) {
+        total_qty += row.qty || 0;
+        total_gross_weight += row.gross_weight || 0;
+    });
+    frm.set_value('total_qty', total_qty);
+    frm.set_value('total_gross_weight', total_gross_weight);
+
+    const cutting_wastage_percent = frm.doc.cutting_wastage_percent || 0;
+    const cutting_wastage_weight = total_qty * cutting_wastage_percent / 100;
+    frm.set_value('cutting_wastage_weight', cutting_wastage_weight);
+
+    const expected_cutting_pcs = total_gross_weight ? (total_qty - cutting_wastage_weight) / total_gross_weight : 0;
+    frm.set_value('expected_cutting_pcs', expected_cutting_pcs);
+}

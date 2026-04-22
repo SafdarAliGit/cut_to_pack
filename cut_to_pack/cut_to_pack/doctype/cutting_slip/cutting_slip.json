@@ -10,18 +10,24 @@
   "project",
   "sale_order_no",
   "article",
-  "gross_weight",
   "dyed_subcontracting_receipt_no",
+  "source_warehouse",
+  "target_warehouse",
   "column_break_0lml",
   "challan_no",
-  "source_warehouse",
   "date",
   "fabric_type",
   "cutting_wastage_percent",
   "cutting_wastage_weight",
   "section_break_iraf",
   "cutting_slip_item",
-  "amended_from"
+  "amended_from",
+  "section_break_rt8pt",
+  "total_qty",
+  "column_break_t7u15",
+  "total_gross_weight",
+  "column_break_ownhp",
+  "expected_cutting_pcs"
  ],
  "fields": [
   {
@@ -61,8 +67,10 @@
   {
    "fieldname": "source_warehouse",
    "fieldtype": "Link",
+   "in_list_view": 1,
    "label": "Source Warehouse",
-   "options": "Warehouse"
+   "options": "Warehouse",
+   "reqd": 1
   },
   {
    "fieldname": "column_break_0lml",
@@ -108,23 +116,62 @@
    "options": "Item"
   },
   {
-   "default": "0",
-   "fetch_from": "article.custom_gross_weight",
-   "fieldname": "gross_weight",
-   "fieldtype": "Float",
-   "label": "Gross Weight"
-  },
-  {
    "fetch_from": "dyed_subcontracting_receipt_no.custom_challan_no",
    "fieldname": "challan_no",
    "fieldtype": "Data",
    "label": "Challan No"
+  },
+  {
+   "fieldname": "section_break_rt8pt",
+   "fieldtype": "Section Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "total_qty",
+   "fieldtype": "Float",
+   "label": "Total Qty",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_ownhp",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "expected_cutting_pcs",
+   "fieldtype": "Float",
+   "label": "Expected Cutting Pcs",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_t7u15",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "total_gross_weight",
+   "fieldtype": "Float",
+   "label": "Total Gross Weight",
+   "read_only": 1
+  },
+  {
+   "fieldname": "target_warehouse",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Target Warehouse",
+   "options": "Warehouse",
+   "reqd": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
- "links": [],
- "modified": "2026-04-17 22:33:35.299516",
+ "links": [
+  {
+   "link_doctype": "Stock Entry",
+   "link_fieldname": "custom_cutting_slip"
+  }
+ ],
+ "modified": "2026-04-22 23:04:30.138811",
  "modified_by": "Administrator",
  "module": "Cut To Pack",
  "name": "Cutting Slip",
