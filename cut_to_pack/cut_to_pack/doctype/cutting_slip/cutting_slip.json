@@ -27,7 +27,9 @@
   "column_break_t7u15",
   "total_gross_weight",
   "column_break_ownhp",
-  "expected_cutting_pcs"
+  "expected_cutting_pcs",
+  "section_break_rnxzh",
+  "fabric_costing_item"
  ],
  "fields": [
   {
@@ -161,6 +163,16 @@
    "label": "Target Warehouse",
    "options": "Warehouse",
    "reqd": 1
+  },
+  {
+   "fieldname": "section_break_rnxzh",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "fabric_costing_item",
+   "fieldtype": "Table",
+   "label": "Fabric Costing Item",
+   "options": "Fabric Costing Item"
   }
  ],
  "index_web_pages_for_search": 1,
@@ -171,7 +183,7 @@
    "link_fieldname": "custom_cutting_slip"
   }
  ],
- "modified": "2026-04-22 23:04:30.138811",
+ "modified": "2026-04-23 19:16:24.666210",
  "modified_by": "Administrator",
  "module": "Cut To Pack",
  "name": "Cutting Slip",

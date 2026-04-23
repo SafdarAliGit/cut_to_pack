@@ -7,6 +7,7 @@
  "engine": "InnoDB",
  "field_order": [
   "fabric_item",
+  "raw_fabric",
   "fabric_lot_no",
   "supplier",
   "qty",
@@ -73,12 +74,18 @@
   {
    "fieldname": "column_break_ejslh",
    "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "raw_fabric",
+   "fieldtype": "Link",
+   "label": "Raw Fabric",
+   "options": "Item"
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-04-22 22:54:45.399290",
+ "modified": "2026-04-23 18:51:39.733799",
  "modified_by": "Administrator",
  "module": "Cut To Pack",
  "name": "Cutting Slip Item",

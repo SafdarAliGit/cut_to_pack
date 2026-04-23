@@ -12,6 +12,49 @@ frappe.ui.form.on('Cutting Slip', {
             }
         
         });
+       
+ frm.set_query('dyed_fabric', 'fabric_costing_item', function () {
+            return {
+                filters: [["Item", "item_group", "=", "Fabric"]]
+            };
+        });
+
+    },
+
+    article(frm) {
+        if (!frm.doc.article) {
+            frm.clear_table("fabric_costing_item");
+            frm.refresh_field("fabric_costing_item");
+            return;
+        }
+
+        frappe.call({
+            method: "cut_to_pack.cut_to_pack.overrides.get_fabric_calculations.get_fabric_calculations",
+            args: {
+                article_no: frm.doc.article
+            },
+            callback(r) {
+                if (r.message && r.message.length > 0) {
+                    frm.clear_table("fabric_costing_item");
+
+                    r.message.forEach(item => {
+                        let row = frm.add_child("fabric_costing_item");
+                        row.raw_fabric  = item.item_code;
+                        row.gsm         = item.gsm;
+                        row.body_gross  = item.body_gross;
+                    });
+
+                    frm.refresh_field("fabric_costing_item");
+                    frappe.show_alert({
+                        message: __("Fabric Calculations fetched successfully."),
+                        indicator: "green"
+                    });
+                } else {
+                    frm.clear_table("fabric_costing_item");
+                    frm.refresh_field("fabric_costing_item");
+                }
+            }
+        });
     },
 
     sales_order_no: function(frm) {
