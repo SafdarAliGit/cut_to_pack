@@ -1,7 +1,7 @@
 import frappe
 
 @frappe.whitelist()
-def get_fabric_calculations(article_no, sales_order=None):
+def get_fabric_calculations(article_no, sales_order):
     """
     Fetch Fabric Calculations from Inquery Cost Sheet Garment
     where is_active = 1 and article_no = article_no

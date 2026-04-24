@@ -28,7 +28,7 @@ frappe.ui.form.on('Cutting Slip', {
 
     },
 
-article(frm) {
+article:function(frm) {
     if (!frm.doc.article) {
         frm.clear_table("fabric_costing_item");
         frm.refresh_field("fabric_costing_item");
@@ -39,7 +39,7 @@ article(frm) {
         method: "cut_to_pack.cut_to_pack.overrides.get_fabric_calculations.get_fabric_calculations",
         args: {
             article_no: frm.doc.article,
-            sales_order: frm.doc.sales_order_no
+            sales_order: frm.doc.sale_order_no
         },
         callback(r) {
             if (r.message && r.message.items && r.message.items.length > 0) {
