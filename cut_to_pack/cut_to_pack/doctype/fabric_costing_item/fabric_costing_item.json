@@ -17,7 +17,8 @@
   "guage",
   "finish_width",
   "color",
-  "total_weight"
+  "total_weight",
+  "required_weight"
  ],
  "fields": [
   {
@@ -101,12 +102,17 @@
   {
    "fieldname": "column_break_lvhss",
    "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "required_weight",
+   "fieldtype": "Float",
+   "label": "Required Weight "
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-04-23 19:51:03.890979",
+ "modified": "2026-04-24 19:13:00.230202",
  "modified_by": "Administrator",
  "module": "Cut To Pack",
  "name": "Fabric Costing Item",

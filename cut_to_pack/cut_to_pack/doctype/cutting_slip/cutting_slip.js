@@ -13,49 +13,60 @@ frappe.ui.form.on('Cutting Slip', {
         
         });
        
- frm.set_query('dyed_fabric', 'fabric_costing_item', function () {
+    frm.set_query('dyed_fabric', 'fabric_costing_item', function () {
             return {
                 filters: [["Item", "item_group", "=", "Fabric"]]
             };
         });
 
+    frm.set_query("lot", "fabric_costing_item", function(doc, cdt, cdn) {
+    let row = locals[cdt][cdn];
+    return {
+        filters: [["Batch", "item", "=", row.fabric_item]]
+    };
+    });
+
     },
 
-    article(frm) {
-        if (!frm.doc.article) {
-            frm.clear_table("fabric_costing_item");
-            frm.refresh_field("fabric_costing_item");
-            return;
-        }
+article(frm) {
+    if (!frm.doc.article) {
+        frm.clear_table("fabric_costing_item");
+        frm.refresh_field("fabric_costing_item");
+        return;
+    }
 
-        frappe.call({
-            method: "cut_to_pack.cut_to_pack.overrides.get_fabric_calculations.get_fabric_calculations",
-            args: {
-                article_no: frm.doc.article
-            },
-            callback(r) {
-                if (r.message && r.message.length > 0) {
-                    frm.clear_table("fabric_costing_item");
+    frappe.call({
+        method: "cut_to_pack.cut_to_pack.overrides.get_fabric_calculations.get_fabric_calculations",
+        args: {
+            article_no: frm.doc.article,
+            sales_order: frm.doc.sales_order_no
+        },
+        callback(r) {
+            if (r.message && r.message.items && r.message.items.length > 0) {
+                frm.clear_table("fabric_costing_item");
+                frm.set_value("article_qty", r.message.qty);
+                r.message.items.forEach(item => {
+                    let row = frm.add_child("fabric_costing_item");
+                    row.raw_fabric = item.item_code;
+                    row.gsm        = item.gsm;
+                    row.body_gross = item.body_gross;
+                    row.required_weight = frm.doc.article_qty * item.body_gross;
+                });
 
-                    r.message.forEach(item => {
-                        let row = frm.add_child("fabric_costing_item");
-                        row.raw_fabric  = item.item_code;
-                        row.gsm         = item.gsm;
-                        row.body_gross  = item.body_gross;
-                    });
+               
+                frm.refresh_field("fabric_costing_item");
 
-                    frm.refresh_field("fabric_costing_item");
-                    frappe.show_alert({
-                        message: __("Fabric Calculations fetched successfully."),
-                        indicator: "green"
-                    });
-                } else {
-                    frm.clear_table("fabric_costing_item");
-                    frm.refresh_field("fabric_costing_item");
-                }
+                frappe.show_alert({
+                    message: __("Fabric Calculations fetched successfully."),
+                    indicator: "green"
+                });
+            } else {
+                frm.clear_table("fabric_costing_item");
+                frm.refresh_field("fabric_costing_item");
             }
-        });
-    },
+        }
+    });
+},
 
     sales_order_no: function(frm) {
         // Trigger re-evaluation of the query when SO changes

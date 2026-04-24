@@ -17,6 +17,7 @@
   "challan_no",
   "date",
   "fabric_type",
+  "article_qty",
   "cutting_wastage_percent",
   "cutting_wastage_weight",
   "section_break_iraf",
@@ -173,6 +174,11 @@
    "fieldtype": "Table",
    "label": "Fabric Costing Item",
    "options": "Fabric Costing Item"
+  },
+  {
+   "fieldname": "article_qty",
+   "fieldtype": "Float",
+   "label": "Article Qty"
   }
  ],
  "index_web_pages_for_search": 1,
@@ -183,7 +189,7 @@
    "link_fieldname": "custom_cutting_slip"
   }
  ],
- "modified": "2026-04-23 19:16:24.666210",
+ "modified": "2026-04-24 18:28:42.207149",
  "modified_by": "Administrator",
  "module": "Cut To Pack",
  "name": "Cutting Slip",

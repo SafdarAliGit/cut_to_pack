@@ -1,6 +1,7 @@
 import frappe
+
 @frappe.whitelist()
-def get_fabric_calculations(article_no):
+def get_fabric_calculations(article_no, sales_order=None):
     """
     Fetch Fabric Calculations from Inquery Cost Sheet Garment
     where is_active = 1 and article_no = article_no
@@ -8,7 +9,6 @@ def get_fabric_calculations(article_no):
     if not article_no:
         return []
 
-    # Get the master doc name
     master = frappe.db.get_value(
         "Inquiry Cost Sheet Garment",
         {"article_no": article_no, "is_active": 1},
@@ -22,11 +22,16 @@ def get_fabric_calculations(article_no):
         )
         return []
 
-    # Fetch child table items
     items = frappe.db.get_all(
         "Fabric Calculations",
         filters={"parent": master},
         fields=["item_code", "gsm", "body_gross"]
     )
 
-    return items
+    qty = frappe.db.get_value(
+        "Sales Order Item",
+        {"parent": sales_order, "item_code": article_no},
+        "qty"
+    ) or 0
+
+    return {"qty": qty, "items": items}
