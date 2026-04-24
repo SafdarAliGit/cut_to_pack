@@ -22,7 +22,7 @@ frappe.ui.form.on('Cutting Slip', {
     frm.set_query("lot", "fabric_costing_item", function(doc, cdt, cdn) {
     let row = locals[cdt][cdn];
     return {
-        filters: [["Batch", "item", "=", row.fabric_item]]
+        filters: [["Batch", "item", "=", row.dyed_fabric]]
     };
     });
 
