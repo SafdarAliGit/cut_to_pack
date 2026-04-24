@@ -10,14 +10,14 @@ def get_fabric_calculations(article_no):
 
     # Get the master doc name
     master = frappe.db.get_value(
-        "Inquery Cost Sheet Garment",
+        "Inquiry Cost Sheet Garment",
         {"article_no": article_no, "is_active": 1},
         "name"
     )
 
     if not master:
         frappe.msgprint(
-            f"No active Inquery Cost Sheet Garment found for article: <b>{article_no}</b>",
+            f"No active Inquiry Cost Sheet Garment found for article: <b>{article_no}</b>",
             indicator="orange"
         )
         return []
