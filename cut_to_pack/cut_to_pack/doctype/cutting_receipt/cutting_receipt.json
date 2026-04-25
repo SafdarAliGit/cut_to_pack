@@ -1,0 +1,95 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "format:CR-{cutting_slip}-{date}",
+ "creation": "2026-04-25 21:24:13.299550",
+ "default_view": "List",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "date",
+  "column_break_9g8hq",
+  "cutting_slip",
+  "column_break_dvlnt",
+  "sales_order",
+  "section_break_6alof",
+  "cutting_receipt_item",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "default": "Today",
+   "fieldname": "date",
+   "fieldtype": "Date",
+   "label": "Date"
+  },
+  {
+   "fieldname": "column_break_9g8hq",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "cutting_slip",
+   "fieldtype": "Link",
+   "label": "Cutting Slip",
+   "options": "Cutting Slip"
+  },
+  {
+   "fieldname": "column_break_dvlnt",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fetch_from": "cutting_slip.sale_order_no",
+   "fieldname": "sales_order",
+   "fieldtype": "Data",
+   "label": "Sales Order",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_6alof",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "cutting_receipt_item",
+   "fieldtype": "Table",
+   "label": "Cutting Receipt Item",
+   "options": "Cutting Receipt Item"
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Cutting Receipt",
+   "print_hide": 1,
+   "read_only": 1,
+   "search_index": 1
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-04-25 21:31:30.591197",
+ "modified_by": "Administrator",
+ "module": "Cut To Pack",
+ "name": "Cutting Receipt",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
