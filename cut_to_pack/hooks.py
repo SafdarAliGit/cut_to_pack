@@ -5,6 +5,13 @@ app_description = "this is app"
 app_email = "safdar211@gmail.com"
 app_license = "mit"
 
+
+# hooks.py
+doc_events = {
+    "Subcontracting Receipt": {
+        "on_submit": "cut_to_pack.cut_to_pack.overrides.update_batch_details.custom_on_submit"
+    }
+}
 # Apps
 # ------------------
 
