@@ -13,6 +13,14 @@ frappe.ui.form.on('Cutting Slip', {
         
         });
        
+    frm.set_query('dyed_subcontracting_receipt_no', function() {
+        return {
+            filters: {
+                'docstatus': 1
+            }
+        };
+    });
+    
     frm.set_query('dyed_fabric', 'fabric_costing_item', function () {
             return {
                 filters: [["Item", "item_group", "=", "Fabric"]]

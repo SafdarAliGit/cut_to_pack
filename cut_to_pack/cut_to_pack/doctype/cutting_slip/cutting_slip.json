@@ -1,7 +1,7 @@
 {
  "actions": [],
  "allow_rename": 1,
- "autoname": "format:CS-{cutting_slip_no}",
+ "autoname": "format:CS-{date}-{##}",
  "creation": "2026-04-17 12:50:12.094920",
  "doctype": "DocType",
  "engine": "InnoDB",
@@ -83,7 +83,8 @@
    "default": "Today",
    "fieldname": "date",
    "fieldtype": "Date",
-   "label": "Date"
+   "label": "Date",
+   "reqd": 1
   },
   {
    "fetch_from": "dyed_subcontracting_receipt_no.custom_fabric_type",
@@ -189,7 +190,7 @@
    "link_fieldname": "custom_cutting_slip"
   }
  ],
- "modified": "2026-04-24 18:28:42.207149",
+ "modified": "2026-04-27 18:57:52.104911",
  "modified_by": "Administrator",
  "module": "Cut To Pack",
  "name": "Cutting Slip",

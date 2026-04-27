@@ -16,37 +16,35 @@ class CuttingSlip(Document):
     def create_material_transfer(self):
         """Create Material Transfer Stock Entry on Cutting Slip submit"""
 
-        if not self.cutting_slip_item:
-            frappe.throw("No items found in Cutting Slip Items.")
+        if self.cutting_slip_item:
+            stock_entry = frappe.new_doc("Stock Entry")
+            stock_entry.stock_entry_type = "Material Transfer"
+            stock_entry.company = frappe.defaults.get_user_default("Company")
+            stock_entry.custom_cutting_slip = self.name
 
-        stock_entry = frappe.new_doc("Stock Entry")
-        stock_entry.stock_entry_type = "Material Transfer"
-        stock_entry.company = frappe.defaults.get_user_default("Company")
-        stock_entry.custom_cutting_slip = self.name
+            for row in self.cutting_slip_item:
+                if not row.fabric_item:
+                    continue
 
-        for row in self.cutting_slip_item:
-            if not row.fabric_item:
-                continue
+                stock_entry.append("items", {
+                    "item_code"  : row.fabric_item,
+                    "qty"        : flt(row.qty),
+                    "batch_no"   : row.fabric_lot_no,
+                    "s_warehouse": self.source_warehouse,
+                    "t_warehouse": self.target_warehouse,
+                })
 
-            stock_entry.append("items", {
-                "item_code"  : row.fabric_item,
-                "qty"        : flt(row.qty),
-                "batch_no"   : row.fabric_lot_no,
-                "s_warehouse": self.source_warehouse,
-                "t_warehouse": self.target_warehouse,
-            })
+            if not stock_entry.items:
+                frappe.throw("No valid items to transfer.")
 
-        if not stock_entry.items:
-            frappe.throw("No valid items to transfer.")
+            stock_entry.insert()
+            stock_entry.submit()
 
-        stock_entry.insert()
-        stock_entry.submit()
-
-        frappe.msgprint(
-            f"Material Transfer <b>{stock_entry.name}</b> created successfully.",
-            indicator="green",
-            alert=True
-        )
+            frappe.msgprint(
+                f"Material Transfer <b>{stock_entry.name}</b> created successfully.",
+                indicator="green",
+                alert=True
+            )
 
     def on_cancel(self):
         stock_entries = get_doctypes_by_field('Stock Entry', 'custom_cutting_slip', self.name)
