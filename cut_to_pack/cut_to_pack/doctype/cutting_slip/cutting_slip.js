@@ -47,7 +47,9 @@ article:function(frm) {
         method: "cut_to_pack.cut_to_pack.overrides.get_fabric_calculations.get_fabric_calculations",
         args: {
             article_no: frm.doc.article,
-            sales_order: frm.doc.sale_order_no
+            sales_order: frm.doc.sale_order_no,
+            color:frm.doc.color
+
         },
         callback(r) {
             if (r.message && r.message.items && r.message.items.length > 0) {
@@ -86,7 +88,8 @@ color:function(frm) {
         method: "cut_to_pack.cut_to_pack.overrides.get_fabric_calculations.get_fabric_calculations",
         args: {
             article_no: frm.doc.article,
-            sales_order: frm.doc.sale_order_no
+            sales_order: frm.doc.sale_order_no,
+            color:frm.doc.color
         },
         callback(r) {
             if (r.message && r.message.items && r.message.items.length > 0) {
