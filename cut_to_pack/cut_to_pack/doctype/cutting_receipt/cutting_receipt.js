@@ -1,5 +1,3 @@
-
-
 frappe.ui.form.on("Cutting Receipt", {
     cutting_slip(frm) {
         if (!frm.doc.cutting_slip) {
@@ -14,17 +12,18 @@ frappe.ui.form.on("Cutting Receipt", {
                 cutting_slip: frm.doc.cutting_slip
             },
             callback(r) {
-                if (r.message && Object.keys(r.message).length > 0) {
+                if (r.message && r.message.length > 0) {
                     frm.clear_table("cutting_receipt_item");
 
-                    let row = frm.add_child("cutting_receipt_item");
-                    row.article = r.message.item_code;
-                    row.color   = r.message.custom_color;
-                    row.size    = r.message.custom_size;
-                    row.style   = r.message.custom_style;
+                    r.message.forEach(item => {
+                        let row = frm.add_child("cutting_receipt_item");
+                        row.article = item.item_code;
+                        row.color   = item.custom_color;
+                        row.size    = item.custom_size;
+                        row.style   = item.custom_style;
+                    });
 
                     frm.refresh_field("cutting_receipt_item");
-
                     frappe.show_alert({
                         message: __("Details fetched successfully."),
                         indicator: "green"
