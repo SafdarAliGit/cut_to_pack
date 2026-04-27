@@ -28,10 +28,18 @@ def get_fabric_calculations(article_no, sales_order):
         fields=["item_code", "gsm", "body_gross"]
     )
 
-    qty = frappe.db.get_value(
-        "Sales Order Item",
-        {"parent": sales_order, "item_code": article_no},
-        "qty"
-    ) or 0
+    qty = frappe.db.sql("""
+        SELECT COALESCE(SUM(qty), 0) as total_qty
+        FROM `tabSales Order Item`
+        WHERE parent = %(parent)s
+        AND item_code = %(item_code)s
+        AND custom_color = %(custom_color)s
+        """, {
+        "parent": sales_order,
+        "item_code": article_no,
+        "custom_color": color
+    }, as_dict=True)
+
+    qty = qty[0].total_qty if qty else 0
 
     return {"qty": qty, "items": items}
