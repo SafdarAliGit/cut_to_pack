@@ -33,8 +33,9 @@ def get_cutting_slip_details(cutting_slip):
     # Step 3: Fetch item details from Sales Order Item
     item_details = frappe.db.get_all(
         "Sales Order Item",
-        filters={"parent": sale_order_no, "item_code": article},
-        fields=["item_code", "custom_color", "custom_size", "custom_style"]
+        filters={"parent": sale_order_no},
+        fields=["item_code", "custom_color", "custom_size", "custom_style"],
+        order_by="idx asc"
     )
 
     if not item_details:
