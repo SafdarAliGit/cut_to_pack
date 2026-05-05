@@ -12,6 +12,7 @@ doc_events = {
         "on_submit": "cut_to_pack.cut_to_pack.overrides.update_batch_details.custom_on_submit"
     }
 }
+doctype_js = {"Sales Order" : "public/js/sales_order.js"}
 # Apps
 # ------------------
 
