@@ -9,7 +9,7 @@ def get_subcontracting_receipt_items(subcontracting_receipt):
             sr.supplier,
             sri.qty,
             sri.custom_dia,
-            sri.custom_guage,
+            sri.custom_gauge,
             sri.custom_color
         FROM `tabSubcontracting Receipt Item` sri
         INNER JOIN `tabSubcontracting Receipt` sr
