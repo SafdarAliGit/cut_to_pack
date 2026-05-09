@@ -9,9 +9,47 @@ frappe.ui.form.on('Sales Order', {
             create_material_request_for_accessories(frm)
         }).css({'background-color': '#0d326b', 'color': 'white'})
           .prepend('<i class="fa fa-cubes" style="margin-right: 5px;"></i>');
+
+           frm.add_custom_button(__('Service Material Request'), function() {
+            create_material_request_for_service(frm)
+        }).css({'background-color': '#856c05', 'color': 'white'})
+          .prepend('<i class="fa fa-cubes" style="margin-right: 5px;"></i>');
     }
 });
 
+function create_material_request_for_service(frm){
+    let dialog = new frappe.ui.Dialog({
+                title: __('Create Service Material Request'),
+                fields: [
+                    {
+                        fieldtype: "Date",
+                        fieldname: "schedule_date",
+                        label: __("Required By Date"),
+                        reqd: 1,
+                        default: frappe.datetime.add_days(frappe.datetime.nowdate(), 7)
+                    }
+                ],
+                primary_action_label: __("Create"),
+                primary_action(values) {
+                    dialog.hide();
+                    frappe.call({
+                        method: "cut_to_pack.cut_to_pack.overrides.create_material_request_for_service.create_material_request_for_service",
+                        args: {
+                            sales_order    : frm.doc.name,
+                            schedule_date  : values.schedule_date
+                        },
+                        freeze: true,
+                        freeze_message: __("Creating Material Request..."),
+                        callback(r) {
+                            if (r.message) {
+                                frappe.set_route("Form", r.message.doctype, r.message.name);
+                            }
+                        }
+                    });
+                }
+            });
+            dialog.show();
+}
 
 function create_material_request_for_fabric(frm){
     let dialog = new frappe.ui.Dialog({
@@ -52,18 +90,6 @@ function create_material_request_for_fabric(frm){
 // DocType: Sales Order
 // Purpose: Create Material Request for Fabric from Cost Sheet
 // ============================================================
-
-frappe.ui.form.on("Sales Order", {
-    refresh(frm) {
-        if (frm.doc.docstatus === 1) {
-            frm.add_custom_button(
-                __("Create Material Request (Fabric)"),
-                () => prompt_and_create_fabric_mr(frm),
-                __("Create")
-            );
-        }
-    }
-});
 
 // ─────────────────────────────────────────────────────────────
 // Ask user for schedule_date then create the MR
