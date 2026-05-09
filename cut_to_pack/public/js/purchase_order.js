@@ -11,5 +11,16 @@ frappe.ui.form.on("Purchase Order Item", {
         frappe.model.set_value(cdt, cdn, "qty", qty);
         }
        
+    },
+    item_code: function(frm, cdt, cdn) {
+        var d = locals[cdt][cdn];
+        if(d.custom_item_group == "Yarn"){
+        let bags = d.custom_bags || 0;
+        let qty = flt(bags) * 100;
+        frappe.model.set_value(cdt, cdn, "qty", qty);
+        } else{
+            frappe.model.set_value(cdt, cdn, "qty", 0);
+        }
+       
     }
 });
