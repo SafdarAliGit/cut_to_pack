@@ -9,6 +9,9 @@ frappe.ui.form.on("Purchase Order Item", {
         let bags = d.custom_bags || 0;
         let qty = flt(bags) * 100;
         frappe.model.set_value(cdt, cdn, "qty", qty);
+        } else{
+            frappe.model.set_value(cdt, cdn, "custom_bags", 0);
+            frappe.model.set_value(cdt, cdn, "qty", 1);
         }
        
     },
@@ -19,7 +22,8 @@ frappe.ui.form.on("Purchase Order Item", {
         let qty = flt(bags) * 100;
         frappe.model.set_value(cdt, cdn, "qty", qty);
         } else{
-            frappe.model.set_value(cdt, cdn, "qty", 0);
+            frappe.model.set_value(cdt, cdn, "custom_bags", 0);
+            frappe.model.set_value(cdt, cdn, "qty", 1);
         }
        
     }
