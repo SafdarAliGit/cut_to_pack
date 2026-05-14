@@ -43,6 +43,7 @@ def create_material_request_for_accessories(sales_order, schedule_date):
         article_no = item.item_code
         so_qty     = flt(item.qty)
         custom_size = item.custom_size
+        custom_ean = item.custom_ean
 
         if not article_no or so_qty <= 0:
             continue
@@ -94,7 +95,8 @@ def create_material_request_for_accessories(sales_order, schedule_date):
                 size_sensitive_items.append({
                     "item_code": acc.item_code,
                     "qty":       total_qty,
-                    "custom_size": custom_size
+                    "custom_size": custom_size,
+                    "custom_ean": custom_ean
                 })
             else:
                 # size_sensitive unchecked — GROUP by item_code
@@ -134,6 +136,7 @@ def create_material_request_for_accessories(sales_order, schedule_date):
             "item_code":     acc["item_code"],
             "qty":           acc["qty"],
             "custom_size":   acc["custom_size"],
+            "custom_ean":    acc["custom_ean"],
             "schedule_date": schedule_date,
             "uom":           frappe.db.get_value("Item", acc["item_code"], "stock_uom"),
             "warehouse":     default_warehouse,
