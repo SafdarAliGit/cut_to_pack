@@ -14,7 +14,8 @@ doc_events = {
 }
 doctype_js = {
     "Sales Order" : "public/js/sales_order.js",
-    "Purchase Order":"public/js/purchase_order.js"
+    "Purchase Order":"public/js/purchase_order.js",
+    "Item": "public/js/item_sku.js"
     }
 
 
