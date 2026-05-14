@@ -118,7 +118,11 @@ def create_material_request_for_accessories(sales_order, schedule_date):
     mr.company               = so.company
     mr.transaction_date      = today()
     mr.schedule_date         = schedule_date
-    mr.custom_sales_order    = sales_order   # remove if field does not exist
+    mr.custom_sales_order    = sales_order 
+    mr.custom_customer       = so.customer
+    mr.custom_po_no          = so.po_no
+    mr.custom_sales_order    = so.name
+      # remove if field does not exist
 
     # Grouped rows (size_sensitive = 0)
     for item_code, qty in grouped_items.items():
