@@ -200,7 +200,7 @@
    "description": null,
    "docstatus": 0,
    "dt": "Sales Order Item",
-   "fetch_from": null,
+   "fetch_from": "item_code.custom_style",
    "fetch_if_empty": 0,
    "fieldname": "custom_style",
    "fieldtype": "Link",
