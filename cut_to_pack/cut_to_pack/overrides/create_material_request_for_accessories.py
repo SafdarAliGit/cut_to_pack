@@ -122,6 +122,7 @@ def create_material_request_for_accessories(sales_order, schedule_date):
     mr.custom_customer       = so.customer
     mr.custom_po_no          = so.po_no
     mr.custom_sales_order    = so.name
+    mr.custom_merchandisers_name = so.custom_merchandisers_name
       # remove if field does not exist
 
     # Grouped rows (size_sensitive = 0)
