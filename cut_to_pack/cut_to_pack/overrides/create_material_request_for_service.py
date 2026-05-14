@@ -75,6 +75,10 @@ def create_material_request_for_service(sales_order,schedule_date):
     mr.transaction_date      = frappe.utils.today()
     mr.custom_sales_order    = sales_order  # optional link field if exists
     mr.schedule_date = schedule_date or frappe.utils.today()
+    mr.custom_customer       = so.customer
+    mr.custom_po_no          = so.po_no
+    mr.custom_sales_order    = so.name
+    mr.custom_merchandisers_name = so.custom_merchandisers_name
 
     for yarn_item, qty in grouped_items.items():
         mr.append("items", {
