@@ -133,6 +133,7 @@ def create_material_request_for_accessories(sales_order, schedule_date):
             "schedule_date": schedule_date,
             "uom":           frappe.db.get_value("Item", item_code, "stock_uom"),
             "warehouse":     default_warehouse,
+            "custom_size":   "All Sizes"
         })
 
     # Individual rows (size_sensitive = 1)
