@@ -18,7 +18,7 @@ refresh(frm) {
     }, __('Material Request'));
 
     // Style the group button itself
-    frm.page.btn_primary.hide(); // optional: hide if not needed
+    // frm.page.btn_primary.hide(); // optional: hide if not needed
     setTimeout(() => {
         const group_btn = frm.custom_buttons[__('Material Request')];
         if (group_btn) {
