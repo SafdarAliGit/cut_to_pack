@@ -1,23 +1,35 @@
 frappe.ui.form.on('Sales Order', {
-    refresh(frm) {
-        frm.add_custom_button(__('Fabric Material Request'), function() {
-            create_material_request_for_fabric(frm)
-        }).css({'background-color': '#056936', 'color': 'white'})
-          .prepend('<i class="fa fa-cubes" style="margin-right: 5px;"></i>');
-        
-          frm.add_custom_button(__('Accessories Material Request'), function() {
-            create_material_request_for_accessories(frm)
-        }).css({'background-color': '#0d326b', 'color': 'white'})
-          .prepend('<i class="fa fa-cubes" style="margin-right: 5px;"></i>');
+refresh(frm) {
+    // ── Material Requests group ──────────────────────────────────────────
+    frm.add_custom_button(__('Fabric'), function() {
+        create_material_request_for_fabric(frm);
+    }, __('Material Request'));
 
-           frm.add_custom_button(__('Service Material Request'), function() {
-            create_material_request_for_service(frm)
-        }).css({'background-color': '#856c05', 'color': 'white'})
-          .prepend('<i class="fa fa-cubes" style="margin-right: 5px;"></i>');
-    }
+    frm.add_custom_button(__('Accessories'), function() {
+        create_material_request_for_accessories(frm);
+    }, __('Material Request'));
+
+    frm.add_custom_button(__('Knitting Service'), function() {
+        create_material_request_for_knitting_service(frm);
+    }, __('Material Request'));
+
+    frm.add_custom_button(__('Dyeing Service'), function() {
+        create_material_request_for_dyeing_service(frm);
+    }, __('Material Request'));
+
+    // Style the group button itself
+    frm.page.btn_primary.hide(); // optional: hide if not needed
+    setTimeout(() => {
+        const group_btn = frm.custom_buttons[__('Material Request')];
+        if (group_btn) {
+            group_btn.css({ 'background-color': '#056936', 'color': 'white' });
+            group_btn.prepend('<i class="fa fa-cubes" style="margin-right: 5px;"></i>');
+        }
+    }, 0);
+}
 });
 
-function create_material_request_for_service(frm){
+function create_material_request_for_knitting_service(frm){
     let dialog = new frappe.ui.Dialog({
                 title: __('Create Service Material Request'),
                 fields: [
@@ -33,7 +45,41 @@ function create_material_request_for_service(frm){
                 primary_action(values) {
                     dialog.hide();
                     frappe.call({
-                        method: "cut_to_pack.cut_to_pack.overrides.create_material_request_for_service.create_material_request_for_service",
+                        method: "cut_to_pack.cut_to_pack.overrides.create_material_request_for_knitting_service.create_material_request_for_knitting_service",
+                        args: {
+                            sales_order    : frm.doc.name,
+                            schedule_date  : values.schedule_date
+                        },
+                        freeze: true,
+                        freeze_message: __("Creating Material Request..."),
+                        callback(r) {
+                            if (r.message) {
+                                frappe.set_route("Form", r.message.doctype, r.message.name);
+                            }
+                        }
+                    });
+                }
+            });
+            dialog.show();
+}
+
+function create_material_request_for_dyeing_service(frm){
+    let dialog = new frappe.ui.Dialog({
+                title: __('Create Service Material Request'),
+                fields: [
+                    {
+                        fieldtype: "Date",
+                        fieldname: "schedule_date",
+                        label: __("Required By Date"),
+                        reqd: 1,
+                        default: frappe.datetime.add_days(frappe.datetime.nowdate(), 7)
+                    }
+                ],
+                primary_action_label: __("Create"),
+                primary_action(values) {
+                    dialog.hide();
+                    frappe.call({
+                        method: "cut_to_pack.cut_to_pack.overrides.create_material_request_for_dyeing_service.create_material_request_for_dyeing_service",
                         args: {
                             sales_order    : frm.doc.name,
                             schedule_date  : values.schedule_date

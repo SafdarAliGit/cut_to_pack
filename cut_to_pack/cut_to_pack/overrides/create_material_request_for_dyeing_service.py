@@ -3,7 +3,7 @@ import frappe
 from frappe.utils import flt
 
 @frappe.whitelist()
-def create_material_request_for_service(sales_order, schedule_date):
+def create_material_request_for_dyeing_service(sales_order, schedule_date):
     """
     Create Material Request for Purchase from Inquiry Cost Sheet Garment.
     - item_code in MR child  -> hardcoded "Knitting Services"
@@ -80,30 +80,6 @@ def create_material_request_for_service(sales_order, schedule_date):
 
     for fabric_item_code, qty in grouped_items.items():
         mr.append("items", {
-            "item_code"          : "Knitting Services",  # hardcoded service item
-            "custom_fabric_item" : fabric_item_code,     # from Job Costing Fabric.item_code
-            "qty"                : float(qty)-(float(qty)*(settings.knitting_deduction_percentage/100)),
-            "schedule_date"      : schedule,
-            "uom"                : service_uom,
-            "warehouse"          : default_warehouse,
-        })
-
-    mr.insert()
-    # -----------------------
-    # TODO: Creating second material request for yarn
-    # -----------------------
-    mr1                           = frappe.new_doc("Material Request")
-    mr1.material_request_type     = "Purchase"
-    mr1.company                   = so.company
-    mr1.transaction_date          = frappe.utils.today()
-    mr1.schedule_date             = schedule
-    mr1.custom_customer           = so.customer
-    mr1.custom_po_no              = so.po_no
-    mr1.custom_sales_order        = so.name
-    mr1.custom_merchandisers_name = so.custom_merchandisers_name
-
-    for fabric_item_code, qty in grouped_items.items():
-        mr1.append("items", {
             "item_code"          : "Dyeing Services",  # hardcoded service item
             "custom_fabric_item" : fabric_item_code,     # from Job Costing Fabric.item_code
             "qty"                : float(qty)-(float(qty)*(settings.dyeing_deduction_percentage/100)),
@@ -112,4 +88,5 @@ def create_material_request_for_service(sales_order, schedule_date):
             "warehouse"          : default_warehouse,
         })
 
-    mr1.insert()
+    mr.insert()
+    return mr
