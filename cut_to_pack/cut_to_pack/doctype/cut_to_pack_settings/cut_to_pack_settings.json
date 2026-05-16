@@ -1,0 +1,50 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2026-05-16 14:55:08.456202",
+ "default_view": "List",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "knitting_deduction_percentage",
+  "dyeing_deduction_percentage"
+ ],
+ "fields": [
+  {
+   "default": "1",
+   "fieldname": "knitting_deduction_percentage",
+   "fieldtype": "Percent",
+   "label": "Knitting Deduction Percentage"
+  },
+  {
+   "default": "1",
+   "fieldname": "dyeing_deduction_percentage",
+   "fieldtype": "Percent",
+   "label": "Dyeing Deduction Percentage"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-05-16 14:55:08.456202",
+ "modified_by": "Administrator",
+ "module": "Cut To Pack",
+ "name": "Cut To Pack Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

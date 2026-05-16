@@ -8,6 +8,7 @@ def create_material_request_for_service(sales_order, schedule_date):
     - item_code in MR child  -> hardcoded "Knitting Services"
     - custom_fabric_item     -> item_code from Job Costing Fabric
     """
+    settings = frappe.get_single("Cut To Pack Settings")
     if not sales_order:
         frappe.throw("Sales Order is required.")
 
@@ -80,11 +81,34 @@ def create_material_request_for_service(sales_order, schedule_date):
         mr.append("items", {
             "item_code"          : "Knitting Services",  # hardcoded service item
             "custom_fabric_item" : fabric_item_code,     # from Job Costing Fabric.item_code
-            "qty"                : qty,
+            "qty"                : float(qty)-(float(qty)*(settings.knitting_deduction_percentage/100)),
             "schedule_date"      : schedule,
             "uom"                : service_uom,
             "warehouse"          : default_warehouse,
         })
 
     mr.insert()
-    return mr
+    # -----------------------
+    # TODO: Creating second material request for yarn
+    # -----------------------
+    mr1                           = frappe.new_doc("Material Request")
+    mr1.material_request_type     = "Purchase"
+    mr1.company                   = so.company
+    mr1.transaction_date          = frappe.utils.today()
+    mr1.schedule_date             = schedule
+    mr1.custom_customer           = so.customer
+    mr1.custom_po_no              = so.po_no
+    mr1.custom_sales_order        = so.name
+    mr1.custom_merchandisers_name = so.custom_merchandisers_name
+
+    for fabric_item_code, qty in grouped_items.items():
+        mr1.append("items", {
+            "item_code"          : "Dyeing Services",  # hardcoded service item
+            "custom_fabric_item" : fabric_item_code,     # from Job Costing Fabric.item_code
+            "qty"                : float(qty)-(float(qty)*(settings.dyeing_deduction_percentage/100)),
+            "schedule_date"      : schedule,
+            "uom"                : service_uom,
+            "warehouse"          : default_warehouse,
+        })
+
+    mr1.insert()
