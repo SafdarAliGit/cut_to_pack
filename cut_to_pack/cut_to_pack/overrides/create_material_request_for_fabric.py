@@ -7,6 +7,19 @@ def create_material_request_for_fabric(sales_order,schedule_date):
     Create Material Request for Purchase from Inquiry Cost Sheet Garment
     based on Sales Order Items
     """
+    mr = frappe.db.exists("Material Request", {
+    "custom_sales_order": sales_order,
+    "custom_request_for": "Fabric",
+    "docstatus": ["!=", 2]  # exclude cancelled
+    })
+
+    if mr:
+        frappe.throw(
+            _("Fabric Material Request {0} already exists for this Sales Order.").format(
+                frappe.bold(frappe.utils.get_link_to_form("Material Request", mr))
+            )
+        )
+
     if not sales_order:
         frappe.throw("Sales Order is required.")
 
@@ -74,10 +87,10 @@ def create_material_request_for_fabric(sales_order,schedule_date):
     mr.company               = so.company
     mr.transaction_date      = frappe.utils.today()
     mr.custom_sales_order    = sales_order  # optional link field if exists
+    mr.custom_request_for    = "Fabric"
     mr.schedule_date = schedule_date or frappe.utils.today()
     mr.custom_customer       = so.customer
     mr.custom_po_no          = so.po_no
-    mr.custom_sales_order    = so.name
     mr.custom_merchandisers_name = so.custom_merchandisers_name
 
     for yarn_item, qty in grouped_items.items():

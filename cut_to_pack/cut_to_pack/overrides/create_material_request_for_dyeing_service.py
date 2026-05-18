@@ -9,6 +9,18 @@ def create_material_request_for_dyeing_service(sales_order, schedule_date):
     - item_code in MR child  -> hardcoded "Knitting Services"
     - custom_fabric_item     -> item_code from Job Costing Fabric
     """
+    mr = frappe.db.exists("Material Request", {
+    "custom_sales_order": sales_order,
+    "custom_request_for": "Dyeing Services",
+    "docstatus": ["!=", 2]  # exclude cancelled
+    })
+
+    if mr:
+        frappe.throw(
+            _("Dyeing Service Material Request {0} already exists for this Sales Order.").format(
+                frappe.bold(frappe.utils.get_link_to_form("Material Request", mr))
+            )
+        )
     settings = frappe.get_single("Cut To Pack Settings")
     if not sales_order:
         frappe.throw("Sales Order is required.")
@@ -75,7 +87,8 @@ def create_material_request_for_dyeing_service(sales_order, schedule_date):
     mr.schedule_date             = schedule
     mr.custom_customer           = so.customer
     mr.custom_po_no              = so.po_no
-    mr.custom_sales_order        = so.name
+    mr.custom_sales_order        = sales_order
+    mr.custom_request_for        = "Dyeing Services"
     mr.custom_merchandisers_name = so.custom_merchandisers_name
 
     for fabric_item_code, qty in grouped_items.items():

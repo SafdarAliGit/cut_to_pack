@@ -17,7 +17,19 @@ def create_material_request_for_accessories(sales_order, schedule_date):
     - size_sensitive = 0 : group by item_code
     schedule_date is set by the user before calling this function.
     """
+    # ── 0. Validate existance ────────────────────────────────────────────────────
+    mr = frappe.db.exists("Material Request", {
+    "custom_sales_order": sales_order,
+    "custom_request_for": "Accessories",
+    "docstatus": ["!=", 2]  # exclude cancelled
+    })
 
+    if mr:
+        frappe.throw(
+            _("Accessories Material Request {0} already exists for this Sales Order.").format(
+                frappe.bold(frappe.utils.get_link_to_form("Material Request", mr))
+            )
+        )
     # ── 1. Validate input ────────────────────────────────────────────────────
     if not sales_order:
         frappe.throw(_("Sales Order is required."))
@@ -119,9 +131,10 @@ def create_material_request_for_accessories(sales_order, schedule_date):
     mr.transaction_date      = today()
     mr.schedule_date         = schedule_date
     mr.custom_sales_order    = sales_order 
+    mr.custom_request_for    = "Accessories"
     mr.custom_customer       = so.customer
     mr.custom_po_no          = so.po_no
-    mr.custom_sales_order    = so.name
+
     mr.custom_merchandisers_name = so.custom_merchandisers_name
       # remove if field does not exist
 
