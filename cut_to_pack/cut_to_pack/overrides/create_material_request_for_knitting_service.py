@@ -101,6 +101,7 @@ def create_material_request_for_knitting_service(sales_order, schedule_date):
             "schedule_date"      : schedule,
             "uom"                : service_uom,
             "warehouse"          : default_warehouse,
+            "custom_buyer_name":master.buyer_name
         })
 
     mr.insert()

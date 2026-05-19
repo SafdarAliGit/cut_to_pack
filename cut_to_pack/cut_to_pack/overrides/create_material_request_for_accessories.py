@@ -146,7 +146,8 @@ def create_material_request_for_accessories(sales_order, schedule_date):
             "schedule_date": schedule_date,
             "uom":           frappe.db.get_value("Item", item_code, "stock_uom"),
             "warehouse":     default_warehouse,
-            "custom_size":   "All Sizes"
+            "custom_size":   "All Sizes",
+            "custom_buyer_name":master.buyer_name
         })
 
     # Individual rows (size_sensitive = 1)
@@ -159,8 +160,9 @@ def create_material_request_for_accessories(sales_order, schedule_date):
             "schedule_date": schedule_date,
             "uom":           frappe.db.get_value("Item", acc["item_code"], "stock_uom"),
             "warehouse":     default_warehouse,
+            "custom_buyer_name": master.buyer_name
         })
 
-    mr.insert(ignore_permissions=False)
+    mr.insert()
 
     return mr
