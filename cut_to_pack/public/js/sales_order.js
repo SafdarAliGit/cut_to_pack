@@ -1,5 +1,29 @@
 frappe.ui.form.on('Sales Order', {
+    // ── Field triggers ────────────────────────────────────────────────────────
+	custom_article_no(frm) {
+		trigger_size_range_generation(frm);
+	},
+ 
+	custom_size_range_template(frm) {
+		trigger_size_range_generation(frm);
+	},
+ 
+	// ── Reset tracker on form load / new doc ─────────────────────────────────
+	setup(frm) {
+		frm._generated_pairs = new Set();
+	},
+ 
+
 refresh(frm) {
+    frm.set_query("custom_article_no", function() {
+    return {
+        filters: [
+            ["item_group", "=", "Products"]
+        ]
+    };
+    }),
+    
+
     // ── Material Requests group ──────────────────────────────────────────
     frm.add_custom_button(__('Fabric'), function() {
         create_material_request_for_fabric(frm);
@@ -26,8 +50,35 @@ refresh(frm) {
             group_btn.prepend('<i class="fa fa-cubes" style="margin-right: 5px;"></i>');
         }
     }, 0);
+
+    
 }
 });
+
+frappe.ui.form.on("Sales Order Item", {
+
+    qty(frm, cdt, cdn) {
+        calculate_b_qty(frm, cdt, cdn);
+    },
+
+    custom_b_qty_percent(frm, cdt, cdn) {
+        calculate_b_qty(frm, cdt, cdn);
+    },
+
+});
+
+function calculate_b_qty(frm, cdt, cdn) {
+    const row = locals[cdt][cdn];
+
+    const qty     = flt(row.qty);
+    const percent = flt(row.custom_b_qty_percent);
+
+    const b_qty  = flt((qty * percent) / 100, precision("custom_b_qty", row));
+    const ab_qty = flt(qty + b_qty, precision("custom_ab_qty", row));
+
+    frappe.model.set_value(cdt, cdn, "custom_b_qty",  b_qty);
+    frappe.model.set_value(cdt, cdn, "custom_ab_qty", ab_qty);
+}
 
 function create_material_request_for_knitting_service(frm){
     let dialog = new frappe.ui.Dialog({
@@ -197,4 +248,98 @@ function call_create_accessories_mr(frm, schedule_date) {
             frappe.dom.unfreeze();
         }
     });
+}
+
+
+
+
+// ── Core function ─────────────────────────────────────────────────────────────
+function trigger_size_range_generation(frm) {
+	const article  = frm.doc.custom_article_no;
+	const template = frm.doc.custom_size_range_template;
+ 
+	// Both fields must be filled
+	if (!article || !template) return;
+ 
+	// Duplicate guard — same combination already generated this session
+	const pair_key = `${article}||${template}`;
+	if (!frm._generated_pairs) frm._generated_pairs = new Set();
+ 
+	if (frm._generated_pairs.has(pair_key)) {
+		frappe.show_alert({
+			message : __("Rows for this Article + Template combination are already added."),
+			indicator: "orange",
+		}, 4);
+		return;
+	}
+ 
+	// Call whitelisted Python method
+	frappe.call({
+		method: "cut_to_pack.cut_to_pack.overrides.generate_items_from_size_range.generate_items_from_size_range",
+		args: {
+			sales_order : frm.doc.name,
+			article     : article,
+			template    : template,
+		},
+		freeze        : true,
+		freeze_message: __("Fetching sizes…"),
+		callback(r) {
+			if (!r || !r.message) return;
+ 
+			const { rows, message } = r.message;
+ 
+			if (!rows || !rows.length) {
+				frappe.msgprint({
+					title    : __("No Rows Returned"),
+					message  : __("The Size Range Template returned no sizes."),
+					indicator: "orange",
+				});
+				return;
+			}
+ 
+			// Remove fully empty rows (default blank row Frappe adds on load)
+			purge_empty_rows(frm);
+ 
+			// Append each size row into items child table
+			rows.forEach(row => {
+				const child = frm.add_child("items");
+				frappe.model.set_value(child.doctype, child.name, {
+					item_code   : row.item_code,
+					custom_size : row.custom_size,
+					uom         : row.uom,
+					qty         : row.qty,
+				});
+			});
+ 
+			frm.refresh_field("items");
+ 
+			// Mark this combination as generated so it won't duplicate
+			frm._generated_pairs.add(pair_key);
+ 
+			frappe.show_alert({
+				message  : message,
+				indicator: "green",
+			}, 5);
+		},
+	});
+}
+ 
+ 
+// ── Purge empty rows ──────────────────────────────────────────────────────────
+/**
+ * Removes rows from the Sales Order Items child table that are completely
+ * empty (no item_code, no qty, no custom_size). This handles the default
+ * blank row Frappe auto-inserts when the child table is first rendered.
+ * Rows that have any meaningful data are left untouched.
+ */
+function purge_empty_rows(frm) {
+	const empty_rows = (frm.doc.items || []).filter(row =>
+		!row.item_code &&
+		!row.custom_size &&
+		flt(row.qty) === 0
+	);
+ 
+	empty_rows.forEach(row => {
+		frm.get_field("items").grid.grid_rows_by_docname[row.name]?.remove();
+	});
 }

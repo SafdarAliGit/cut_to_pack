@@ -38,7 +38,7 @@ def create_material_request_for_knitting_service(sales_order, schedule_date):
 
     for item in so.items:
         article_no = item.item_code
-        so_qty     = flt(item.qty)
+        so_qty     = flt(item.custom_ab_qty)
 
         master = frappe.db.get_value(
             "Inquiry Cost Sheet Garment",

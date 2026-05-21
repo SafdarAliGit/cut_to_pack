@@ -1,0 +1,53 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "field:size_range_name",
+ "creation": "2026-05-21 21:35:04.909897",
+ "default_view": "List",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "size_range_name",
+  "size_range_template_item"
+ ],
+ "fields": [
+  {
+   "fieldname": "size_range_name",
+   "fieldtype": "Data",
+   "label": "Size Range Name",
+   "unique": 1
+  },
+  {
+   "fieldname": "size_range_template_item",
+   "fieldtype": "Table",
+   "label": "Size Range Template Item",
+   "options": "Size Range Template Item"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-05-21 21:36:17.722334",
+ "modified_by": "Administrator",
+ "module": "Cut To Pack",
+ "name": "Size Range Template",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
