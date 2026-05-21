@@ -1,0 +1,115 @@
+import frappe
+from frappe import _
+from frappe.utils import nowdate
+
+
+@frappe.whitelist()
+def create_po_from_material_request(material_request):
+	"""
+	Creates one Purchase Order per unique supplier (custom_supplier_name)
+	from the items child table of a Material Request.
+
+	Args:
+		material_request (str): Name of the Material Request document.
+
+	Returns:
+		dict: {
+			"created": [{"po_name": str, "supplier": str, "items_count": int}],
+			"skipped_items": int   # rows where custom_supplier_name was blank
+		}
+	"""
+	existing_po = frappe.db.get_value(
+		"Purchase Order",
+		{
+			"custom_material_request": material_request,
+			"docstatus": ["!=", 2],
+		},
+		"name",
+	)
+
+	if existing_po:
+		frappe.throw(
+			_("A Purchase Order <b>{0}</b> already exists for this Material Request. "
+			"Cancel it before creating a new one.").format(existing_po)
+		)
+
+	mr_doc = frappe.get_doc("Material Request", material_request)
+
+	if mr_doc.docstatus != 1:
+		frappe.throw(_("Material Request {0} must be submitted before creating Purchase Orders.").format(material_request))
+
+	# ── 1. Group items by supplier ────────────────────────────────────────────
+	supplier_items_map = {}   # { supplier_name: [item_row, ...] }
+	skipped_count = 0
+
+	for item in mr_doc.items:
+		supplier = (item.get("custom_supplier_name") or "").strip()
+
+		if not supplier:
+			skipped_count += 1
+			continue
+
+		supplier_items_map.setdefault(supplier, []).append(item)
+
+	if not supplier_items_map:
+		frappe.throw(
+			_("No items with a valid Supplier found. Please fill 'Supplier Name' on the items before creating POs.")
+		)
+
+	# ── 2. Validate that all supplier names exist in the Supplier master ──────
+	invalid_suppliers = []
+	for supplier in supplier_items_map:
+		if not frappe.db.exists("Supplier", supplier):
+			invalid_suppliers.append(supplier)
+
+	if invalid_suppliers:
+		frappe.throw(
+			_("The following supplier(s) do not exist in the system: <b>{0}</b>. "
+			  "Please create them first or correct the names.").format(", ".join(invalid_suppliers))
+		)
+
+	# ── 3. Create one PO per supplier ─────────────────────────────────────────
+	created_pos = []
+
+	for supplier, items in supplier_items_map.items():
+		po = frappe.new_doc("Purchase Order")
+		po.supplier          = supplier
+		po.transaction_date  = nowdate()
+		po.schedule_date     = mr_doc.schedule_date or nowdate()
+		po.company           = mr_doc.company
+		po.buying_price_list = frappe.db.get_value(
+			"Buying Settings", None, "buying_price_list"
+		) or "Standard Buying"
+
+		# Carry the MR reference on the PO for traceability
+		if hasattr(po, "custom_material_request"):
+			po.custom_material_request = material_request
+
+		for item_row in items:
+			po_item = po.append("items", {})
+			po_item.item_code          = item_row.item_code
+			po_item.item_name          = item_row.item_name
+			po_item.description        = item_row.description
+			po_item.qty                = item_row.qty
+			po_item.uom                = item_row.uom
+			po_item.stock_uom          = item_row.stock_uom or item_row.uom
+			po_item.conversion_factor  = item_row.conversion_factor or 1
+			po_item.schedule_date      = item_row.schedule_date or mr_doc.schedule_date or nowdate()
+			po_item.warehouse          = item_row.warehouse
+			po_item.material_request   = material_request
+			po_item.material_request_item = item_row.name
+
+		po.set_missing_values()
+		po.flags.ignore_permissions = True
+		po.insert()
+
+		created_pos.append({
+			"po_name":     po.name,
+			"supplier":    supplier,
+			"items_count": len(items),
+		})
+
+	return {
+		"created":       created_pos,
+		"skipped_items": skipped_count,
+	}
