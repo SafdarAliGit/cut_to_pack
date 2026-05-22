@@ -77,6 +77,10 @@ def create_po_from_material_request(material_request):
 		po.transaction_date  = nowdate()
 		po.schedule_date     = mr_doc.schedule_date or nowdate()
 		po.company           = mr_doc.company
+		po.custom_customer   = mr_doc.custom_customer
+		po.custom_merchandisers_name = mr_doc.custom_merchandisers_name
+		po.custom_po_no      = mr_doc.custom_po_no
+		po.custom_sales_order = mr_doc.custom_sales_order
 		po.buying_price_list = frappe.db.get_value(
 			"Buying Settings", None, "buying_price_list"
 		) or "Standard Buying"
@@ -98,6 +102,9 @@ def create_po_from_material_request(material_request):
 			po_item.warehouse          = item_row.warehouse
 			po_item.material_request   = material_request
 			po_item.material_request_item = item_row.name
+			po_item.custom_color       = item_row.custom_color
+			po_item.custom_size        = item_row.custom_size
+			po_item.custom_ean         = item_row.custom_ean
 
 		po.set_missing_values()
 		po.flags.ignore_permissions = True
