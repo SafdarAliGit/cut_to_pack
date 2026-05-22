@@ -309,6 +309,10 @@ function trigger_size_range_generation(frm) {
 					uom         : row.uom,
 					qty         : row.qty,
 				});
+                frappe.db.get_value("Item", row.item_code, "custom_style", (item_data) => {
+                    if (!item_data) return;
+                    frappe.model.set_value(child.doctype, child.name, "custom_style", item_data.custom_style);
+                });
 			});
  
 			frm.refresh_field("items");
