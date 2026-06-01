@@ -10,15 +10,20 @@ app_license = "mit"
 doc_events = {
     "Subcontracting Receipt": {
         "on_submit": "cut_to_pack.cut_to_pack.overrides.update_batch_details.custom_on_submit"
+    },
+    "Article": {
+        "on_update": "cut_to_pack.cut_to_pack.doctype.article.article.on_update",
     }
 }
 doctype_js = {
     "Sales Order" : "public/js/sales_order.js",
     "Purchase Order":"public/js/purchase_order.js",
-    "Item": "public/js/item_sku.js",
+    # "Item": "public/js/item_sku.js",
     "Material Request": "public/js/material_request.js"
     }
 
+
+    
 
 # Apps
 # ------------------

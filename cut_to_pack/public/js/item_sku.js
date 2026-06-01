@@ -7,21 +7,21 @@ const SKU_ITEM_GROUP = "SKU Items"; // Default Item Group for all created SKU it
 
 frappe.ui.form.on("Item", {
 	refresh(frm) {
-		frm.add_custom_button(__("Create SKU Items"), () => {
+		frm.add_custom_button(__("Create Article SKU Items"), () => {
 			create_sku_items(frm);
 		});
 	},
 });
 
 function create_sku_items(frm) {
-	const sku_rows = (frm.doc.custom_sku || []).filter(
+	const sku_rows = (frm.doc.article_sku || []).filter(
 		(r) => r.part_name && r.sku_no && r.color
 	);
 
 	if (!sku_rows.length) {
 		frappe.msgprint({
-			title    : __("No SKU Rows"),
-			message  : __("Please add at least one complete row in the SKU table (part_name, sku_no, color) before creating items."),
+			title    : __("No Article SKU Rows"),
+			message  : __("Please add at least one complete row in the Article SKU table (part_name, sku_no, color) before creating items."),
 			indicator: "orange",
 		});
 		return;
@@ -41,7 +41,7 @@ function create_sku_items(frm) {
 			item_group: SKU_ITEM_GROUP,
 		},
 		freeze        : true,
-		freeze_message: __("Creating SKU Items, please wait…"),
+		freeze_message: __("Creating Article SKU Items, please wait…"),
 		callback(r) {
 			if (!r.message) return;
 			const { created = [], already_exist = [] } = r.message;
@@ -86,7 +86,7 @@ function show_result_dialog(created, already_exist) {
 	}
 
 	const d = new frappe.ui.Dialog({
-		title                : __("SKU Items — Result"),
+		title                : __("Article SKU Items — Result"),
 		fields               : [{ fieldtype: "HTML", options: html }],
 		primary_action_label : __("Close"),
 		primary_action()     { d.hide(); },

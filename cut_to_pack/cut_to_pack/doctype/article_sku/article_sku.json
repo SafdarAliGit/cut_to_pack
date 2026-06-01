@@ -1,0 +1,55 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2026-06-01 08:50:02.006742",
+ "default_view": "List",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "part_name",
+  "sku_no",
+  "color",
+  "qty"
+ ],
+ "fields": [
+  {
+   "fieldname": "part_name",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Part Name",
+   "options": "Part Name"
+  },
+  {
+   "fieldname": "sku_no",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "SKU No"
+  },
+  {
+   "fieldname": "color",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Color",
+   "options": "Color"
+  },
+  {
+   "fieldname": "qty",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Qty"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-06-01 08:50:02.006742",
+ "modified_by": "Administrator",
+ "module": "Cut To Pack",
+ "name": "Article SKU",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
