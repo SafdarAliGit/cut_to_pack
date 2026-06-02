@@ -306,6 +306,7 @@ function trigger_size_range_generation(frm) {
 				frappe.model.set_value(child.doctype, child.name, {
 					item_code   : row.item_code,
 					custom_size : row.custom_size,
+                    custom_color: row.custom_color,
 					uom         : row.uom,
 					qty         : row.qty,
 				});
