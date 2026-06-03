@@ -29,4 +29,4 @@ def get_price_list_by_item_code(item_code):
         {"item_code": item_code},
         "price_list"
     )
-    return result
+    return result or "" 
