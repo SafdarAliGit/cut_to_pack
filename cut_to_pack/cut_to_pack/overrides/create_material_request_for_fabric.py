@@ -1,7 +1,7 @@
 import frappe
 from frappe.utils import flt
 from frappe import _
-from cut_to_pack.cut_to_pack.overrides.utils import get_supplier_by_item_code
+from cut_to_pack.cut_to_pack.overrides.utils import get_price_list_by_item_code
 
 @frappe.whitelist()
 def create_material_request_for_fabric(sales_order,schedule_date):
@@ -102,7 +102,7 @@ def create_material_request_for_fabric(sales_order,schedule_date):
             "schedule_date" : schedule_date or frappe.utils.today(),
             "uom"        : frappe.db.get_value("Item", yarn_item, "stock_uom"),
             "warehouse"  : frappe.db.get_single_value("Stock Settings", "default_warehouse"),
-            "custom_supplier_name":get_supplier_by_item_code(yarn_item)
+            "custom_price_list":get_price_list_by_item_code(yarn_item)
         })
 
     mr.insert()

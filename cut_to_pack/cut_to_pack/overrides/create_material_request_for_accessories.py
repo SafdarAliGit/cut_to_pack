@@ -6,7 +6,7 @@
 import frappe
 from frappe import _
 from frappe.utils import flt, today
-from cut_to_pack.cut_to_pack.overrides.utils import get_supplier_by_item_code
+from cut_to_pack.cut_to_pack.overrides.utils import get_price_list_by_item_code
 
 
 @frappe.whitelist()
@@ -148,7 +148,7 @@ def create_material_request_for_accessories(sales_order, schedule_date):
             "uom":           frappe.db.get_value("Item", item_code, "stock_uom"),
             "warehouse":     default_warehouse,
             "custom_size":   "All Sizes",
-            "custom_supplier_name":get_supplier_by_item_code(item_code)
+            "custom_price_list":get_price_list_by_item_code(item_code)
         })
 
     # Individual rows (size_sensitive = 1)
@@ -161,7 +161,7 @@ def create_material_request_for_accessories(sales_order, schedule_date):
             "schedule_date": schedule_date,
             "uom":           frappe.db.get_value("Item", acc["item_code"], "stock_uom"),
             "warehouse":     default_warehouse,
-            "custom_supplier_name":get_supplier_by_item_code(acc["item_code"])
+            "custom_price_list":get_price_list_by_item_code(acc["item_code"])
         })
 
     mr.insert()

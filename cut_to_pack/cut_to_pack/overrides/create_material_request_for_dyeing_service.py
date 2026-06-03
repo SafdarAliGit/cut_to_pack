@@ -1,7 +1,7 @@
 import frappe
 from frappe.utils import flt, today
 from frappe import _
-from cut_to_pack.cut_to_pack.overrides.utils import get_supplier_by_item_code
+from cut_to_pack.cut_to_pack.overrides.utils import get_price_list_by_item_code
 
 
 
@@ -106,7 +106,7 @@ def create_material_request_for_dyeing_service(sales_order, schedule_date):
             "schedule_date": schedule,
             "uom": service_uom,
             "warehouse": default_warehouse,
-            "custom_supplier_name":get_supplier_by_item_code("Dyeing Services")
+            "custom_price_list":get_price_list_by_item_code("Dyeing Services")
         })
 
     mr.insert()
