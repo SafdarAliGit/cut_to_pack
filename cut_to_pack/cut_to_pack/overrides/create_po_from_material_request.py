@@ -6,7 +6,7 @@ from frappe.utils import nowdate
 @frappe.whitelist()
 def create_po_from_material_request(material_request):
 	"""
-	Creates one Purchase Order per unique supplier (custom_supplier_name)
+	Creates one Purchase Order per unique supplier (custom_price_list)
 	from the items child table of a Material Request.
 
 	Args:
@@ -15,7 +15,7 @@ def create_po_from_material_request(material_request):
 	Returns:
 		dict: {
 			"created": [{"po_name": str, "supplier": str, "items_count": int}],
-			"skipped_items": int   # rows where custom_supplier_name was blank
+			"skipped_items": int   # rows where custom_price_list was blank
 		}
 	"""
 	existing_po = frappe.db.get_value(
@@ -43,7 +43,7 @@ def create_po_from_material_request(material_request):
 	skipped_count = 0
 
 	for item in mr_doc.items:
-		supplier = (item.get("custom_supplier_name") or "").strip()
+		supplier = (item.get("custom_price_list") or "").strip()
 
 		if not supplier:
 			skipped_count += 1
