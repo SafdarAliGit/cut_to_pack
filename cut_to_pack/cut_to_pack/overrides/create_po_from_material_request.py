@@ -105,7 +105,7 @@ def create_po_from_material_request(material_request):
 			po_item.custom_color       = item_row.custom_color
 			po_item.custom_size        = item_row.custom_size
 			po_item.custom_ean         = item_row.custom_ean
-			po_item.price_list_rate    = item_row.price_list_rate
+			po_item.rate    		   = item_row.rate
 
 		po.set_missing_values()
 		po.flags.ignore_permissions = True
