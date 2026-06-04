@@ -2,10 +2,12 @@
 # Frappe Whitelisted Python Function
 # File: your_app/your_app/utils/fabric_material_request_utils.py
 # ============================================================
+
 import frappe
 from frappe import _
 from frappe.utils import flt, today
 from cut_to_pack.cut_to_pack.overrides.utils import get_price_list_by_item_code
+
 
 @frappe.whitelist()
 def create_material_request_for_accessories(sales_order, schedule_date):
@@ -18,27 +20,30 @@ def create_material_request_for_accessories(sales_order, schedule_date):
     """
     # ── 0. Validate existance ────────────────────────────────────────────────────
     mr = frappe.db.exists("Material Request", {
-        "custom_sales_order": sales_order,
-        "custom_request_for": "Accessories",
-        "docstatus": ["!=", 2]  # exclude cancelled
+    "custom_sales_order": sales_order,
+    "custom_request_for": "Accessories",
+    "docstatus": ["!=", 2]  # exclude cancelled
     })
+
     if mr:
         frappe.throw(
             _("Accessories Material Request {0} already exists for this Sales Order.").format(
                 frappe.bold(frappe.utils.get_link_to_form("Material Request", mr))
             )
         )
-
     # ── 1. Validate input ────────────────────────────────────────────────────
     if not sales_order:
         frappe.throw(_("Sales Order is required."))
+
     if not schedule_date:
         frappe.throw(_("Schedule Date is required."))
 
     # ── 2. Load Sales Order ──────────────────────────────────────────────────
     so = frappe.get_doc("Sales Order", sales_order)
+
     if not so.customer:
         frappe.throw(_("Sales Order {0} has no Customer set.").format(sales_order))
+
     if not so.items:
         frappe.throw(_("No items found in Sales Order {0}.").format(sales_order))
 
@@ -48,10 +53,10 @@ def create_material_request_for_accessories(sales_order, schedule_date):
 
     # ── 3. Loop through SO items ─────────────────────────────────────────────
     for item in so.items:
-        article_no  = item.item_code
-        so_qty      = flt(item.custom_ab_qty)
+        article_no = item.item_code
+        so_qty     = flt(item.custom_ab_qty)
         custom_size = item.custom_size
-        custom_ean  = item.custom_ean
+        custom_ean = item.custom_ean
 
         if not article_no or so_qty <= 0:
             continue
@@ -67,6 +72,7 @@ def create_material_request_for_accessories(sales_order, schedule_date):
             },
             "name"
         )
+
         if not master:
             frappe.throw(
                 _(
@@ -80,8 +86,9 @@ def create_material_request_for_accessories(sales_order, schedule_date):
         accessory_items = frappe.get_all(
             "Job Costing Accessory",
             filters={"parent": master},
-            fields=["item_code", "qty", "size_sensitive", "excess_percentage"]
+            fields=["item_code", "qty", "size_sensitive"]
         )
+
         if not accessory_items:
             frappe.msgprint(
                 _("No accessory items found in Cost Sheet <b>{0}</b>. Skipping.").format(master),
@@ -89,7 +96,7 @@ def create_material_request_for_accessories(sales_order, schedule_date):
             )
             continue
 
-        # ── 6. Multiply qty, apply excess_percentage, and apply grouping logic ─
+        # ── 6. Multiply qty and apply grouping logic ─────────────────────────
         for acc in accessory_items:
             raw_qty   = flt(acc.qty) * so_qty
             excess    = flt(acc.excess_percentage)
@@ -101,10 +108,10 @@ def create_material_request_for_accessories(sales_order, schedule_date):
             if flt(acc.size_sensitive) == 1:
                 # size_sensitive checked — NO grouping, keep as individual row
                 size_sensitive_items.append({
-                    "item_code":  acc.item_code,
-                    "qty":        total_qty,
+                    "item_code": acc.item_code,
+                    "qty":       total_qty,
                     "custom_size": custom_size,
-                    "custom_ean":  custom_ean
+                    "custom_ean": custom_ean
                 })
             else:
                 # size_sensitive unchecked — GROUP by item_code
@@ -122,44 +129,46 @@ def create_material_request_for_accessories(sales_order, schedule_date):
 
     # ── 9. Create Material Request ───────────────────────────────────────────
     mr = frappe.new_doc("Material Request")
-    mr.material_request_type     = "Purchase"
-    mr.company                   = so.company
-    mr.transaction_date          = today()
-    mr.schedule_date             = schedule_date
-    mr.custom_sales_order        = sales_order
-    mr.custom_request_for        = "Accessories"
-    mr.custom_customer           = so.customer
-    mr.custom_po_no              = so.po_no
+    mr.material_request_type = "Purchase"
+    mr.company               = so.company
+    mr.transaction_date      = today()
+    mr.schedule_date         = schedule_date
+    mr.custom_sales_order    = sales_order 
+    mr.custom_request_for    = "Accessories"
+    mr.custom_customer       = so.customer
+    mr.custom_po_no          = so.po_no
+
     mr.custom_merchandisers_name = so.custom_merchandisers_name
+      # remove if field does not exist
 
     # Grouped rows (size_sensitive = 0)
     for item_code, qty in grouped_items.items():
-        price_data = get_price_list_by_item_code(item_code)
         mr.append("items", {
-            "item_code":         item_code,
-            "qty":               qty,
-            "schedule_date":     schedule_date,
-            "uom":               frappe.db.get_value("Item", item_code, "stock_uom"),
-            "warehouse":         default_warehouse,
-            "custom_size":       "All Sizes",
-            "custom_price_list": price_data.get("price_list") or "",
-            "rate":              price_data.get("price_list_rate") or 0
+            "item_code":     item_code,
+            "qty":           qty,
+            "schedule_date": schedule_date,
+            "uom":           frappe.db.get_value("Item", item_code, "stock_uom"),
+            "warehouse":     default_warehouse,
+            "custom_size":   "All Sizes",
+            "custom_price_list":get_price_list_by_item_code(item_code).get("price_list") or "",
+            "rate":get_price_list_by_item_code(item_code).get("price_list_rate") or 0
         })
 
     # Individual rows (size_sensitive = 1)
     for acc in size_sensitive_items:
-        price_data = get_price_list_by_item_code(acc["item_code"])
         mr.append("items", {
-            "item_code":         acc["item_code"],
-            "qty":               acc["qty"],
-            "custom_size":       acc["custom_size"],
-            "custom_ean":        acc["custom_ean"],
-            "schedule_date":     schedule_date,
-            "uom":               frappe.db.get_value("Item", acc["item_code"], "stock_uom"),
-            "warehouse":         default_warehouse,
-            "custom_price_list": price_data.get("price_list") or "",
-            "rate":              price_data.get("price_list_rate") or 0
+            "item_code":     acc["item_code"],
+            "qty":           acc["qty"],
+            "custom_size":   acc["custom_size"],
+            "custom_ean":    acc["custom_ean"],
+            "schedule_date": schedule_date,
+            "uom":           frappe.db.get_value("Item", acc["item_code"], "stock_uom"),
+            "warehouse":     default_warehouse,
+            "custom_price_list":get_price_list_by_item_code(acc["item_code"]).get("price_list") or "",
+            "rate":get_price_list_by_item_code(acc["item_code"]).get("price_list_rate") or 0
         })
 
     mr.insert()
+
     return mr
+
