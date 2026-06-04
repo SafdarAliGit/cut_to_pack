@@ -5,7 +5,7 @@
  *
  * Logic:
  *   1. Validate the MR is submitted.
- *   2. Check for items missing custom_supplier_name → confirm-skip dialog.
+ *   2. Check for items missing custom_price_list → confirm-skip dialog.
  *   3. Call whitelisted Python method.
  *   4. Show a summary dialog of every PO created, with clickable links.
  */
@@ -30,14 +30,14 @@ async function mr_create_po_clicked(frm) {
 
 	// 1. Gather rows missing a supplier
 	const all_items   = frm.doc.items || [];
-	const missing     = all_items.filter(r => !r.custom_supplier_name || !r.custom_supplier_name.trim());
-	const has_valid   = all_items.some(r => r.custom_supplier_name && r.custom_supplier_name.trim());
+	const missing     = all_items.filter(r => !r.custom_price_list || !r.custom_price_list.trim());
+	const has_valid   = all_items.some(r => r.custom_price_list && r.custom_price_list.trim());
 
 	// Edge-case: ALL rows are missing supplier
 	if (!has_valid) {
 		frappe.msgprint({
 			title:   __("No Supplier Found"),
-			message: __("None of the items have a <b>Supplier Name</b> filled in. "
+			message: __("None of the items have a <b>Supplier </b> filled in. "
 			           + "Please add suppliers before creating Purchase Orders."),
 			indicator: "red",
 		});

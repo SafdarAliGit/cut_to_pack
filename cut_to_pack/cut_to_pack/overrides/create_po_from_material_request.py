@@ -56,7 +56,7 @@ def create_po_from_material_request(material_request):
 			_("No items with a valid Supplier found. Please fill 'Supplier Name' on the items before creating POs.")
 		)
 
-	# ── 2. Validate that all supplier names exist in the Supplier master ──────
+	# ── 2. Validate that all custom_price_list exist in the Supplier master ──────
 	invalid_suppliers = []
 	for supplier in supplier_items_map:
 		if not frappe.db.exists("Supplier", supplier):
