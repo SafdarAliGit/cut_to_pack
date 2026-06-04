@@ -24,9 +24,13 @@ def get_doctypes_by_field(doctype_name, field_name, field_value):
 def get_price_list_by_item_code(item_code):
     if not item_code:
         return None
-    result = frappe.db.get_value(
-        "Item Price",
-        {"item_code": item_code},
-        "price_list"
-    )
-    return result or "" 
+
+    result = frappe.db.sql("""
+        SELECT price_list, price_list_rate
+        FROM `tabItem Price`
+        WHERE item_code = %s
+        ORDER BY modified DESC
+        LIMIT 1
+    """, (item_code,), as_dict=True)
+
+    return result[0] if result else {}

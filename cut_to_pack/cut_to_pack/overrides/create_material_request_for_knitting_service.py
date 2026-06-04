@@ -102,7 +102,8 @@ def create_material_request_for_knitting_service(sales_order, schedule_date):
             "schedule_date"      : schedule,
             "uom"                : service_uom,
             "warehouse"          : default_warehouse,
-            "custom_price_list":get_price_list_by_item_code("Knitting Services")
+            "custom_price_list":get_price_list_by_item_code("Knitting Services").get("price_list") or "",
+            "rate":get_price_list_by_item_code("Knitting Services").get("price_list_rate") or 0
         })
 
     mr.insert()

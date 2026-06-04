@@ -148,7 +148,8 @@ def create_material_request_for_accessories(sales_order, schedule_date):
             "uom":           frappe.db.get_value("Item", item_code, "stock_uom"),
             "warehouse":     default_warehouse,
             "custom_size":   "All Sizes",
-            "custom_price_list":get_price_list_by_item_code(item_code)
+            "custom_price_list":get_price_list_by_item_code(item_code).get("price_list") or "",
+            "rate":get_price_list_by_item_code(item_code).get("price_list_rate") or 0
         })
 
     # Individual rows (size_sensitive = 1)
@@ -161,7 +162,8 @@ def create_material_request_for_accessories(sales_order, schedule_date):
             "schedule_date": schedule_date,
             "uom":           frappe.db.get_value("Item", acc["item_code"], "stock_uom"),
             "warehouse":     default_warehouse,
-            "custom_price_list":get_price_list_by_item_code(acc["item_code"])
+            "custom_price_list":get_price_list_by_item_code(acc["item_code"]).get("price_list") or "",
+            "rate":get_price_list_by_item_code(acc["item_code"]).get("price_list_rate") or 0
         })
 
     mr.insert()
