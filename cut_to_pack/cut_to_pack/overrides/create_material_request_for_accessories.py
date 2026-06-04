@@ -86,7 +86,7 @@ def create_material_request_for_accessories(sales_order, schedule_date):
         accessory_items = frappe.get_all(
             "Job Costing Accessory",
             filters={"parent": master},
-            fields=["item_code", "qty", "size_sensitive"]
+            fields=["item_code", "qty", "size_sensitive","excess_percentage"]
         )
 
         if not accessory_items:
