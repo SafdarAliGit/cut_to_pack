@@ -106,6 +106,8 @@ def create_po_from_material_request(material_request):
 			po_item.custom_size        = item_row.custom_size
 			po_item.custom_ean         = item_row.custom_ean
 			po_item.rate    		   = item_row.rate
+			po_item.custom_yarn_mill   = po.custom_yarn_mill
+			po_item.custom_brooker     = po.custom_brooker
 
 		po.set_missing_values()
 		po.flags.ignore_permissions = True
