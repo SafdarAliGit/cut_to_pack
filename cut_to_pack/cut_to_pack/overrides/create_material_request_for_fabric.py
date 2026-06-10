@@ -60,7 +60,7 @@ def create_material_request_for_fabric(sales_order,schedule_date):
         fabric_items = frappe.get_all(
             "Job Costing Fabric",
             filters={"parent": master},
-            fields=["yarn_item", "qty"]
+            fields=["yarn_item", "yarn_qty"]
         )
 
         if not fabric_items:
@@ -73,7 +73,7 @@ def create_material_request_for_fabric(sales_order,schedule_date):
         # Multiply qty and group by yarn_item
         for fabric in fabric_items:
             yarn_item  = fabric.yarn_item
-            total_qty  = flt(fabric.qty) * so_qty
+            total_qty  = flt(fabric.yarn_qty) * so_qty
 
             if yarn_item in grouped_items:
                 grouped_items[yarn_item] += total_qty
@@ -95,10 +95,10 @@ def create_material_request_for_fabric(sales_order,schedule_date):
     mr.custom_po_no          = so.po_no
     mr.custom_merchandisers_name = so.custom_merchandisers_name
 
-    for yarn_item, qty in grouped_items.items():
+    for yarn_item, yarn_qty in grouped_items.items():
         mr.append("items", {
             "item_code"  : yarn_item,
-            "qty"        : qty,
+            "qty"        : yarn_qty,
             "schedule_date" : schedule_date or frappe.utils.today(),
             "uom"        : frappe.db.get_value("Item", yarn_item, "stock_uom"),
             "warehouse"  : frappe.db.get_single_value("Stock Settings", "default_warehouse"),
