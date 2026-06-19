@@ -98,7 +98,7 @@ def create_material_request_for_fabric(sales_order,schedule_date):
     for yarn_item, yarn_qty in grouped_items.items():
         mr.append("items", {
             "item_code"  : yarn_item,
-            "qty"        : yarn_qty,
+            "qty"        : round(float(yarn_qty)),
             "schedule_date" : schedule_date or frappe.utils.today(),
             "uom"        : frappe.db.get_value("Item", yarn_item, "stock_uom"),
             "warehouse"  : frappe.db.get_single_value("Stock Settings", "default_warehouse"),

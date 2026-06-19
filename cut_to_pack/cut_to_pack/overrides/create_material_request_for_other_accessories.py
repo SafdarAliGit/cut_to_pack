@@ -145,7 +145,7 @@ def create_material_request_for_other_accessories(sales_order, schedule_date):
     for item_code, qty in grouped_items.items():
         mr.append("items", {
             "item_code":     item_code,
-            "qty":           qty,
+            "qty":           round(float(qty)),
             "schedule_date": schedule_date,
             "uom":           frappe.db.get_value("Item", item_code, "stock_uom"),
             "warehouse":     default_warehouse,
@@ -158,7 +158,7 @@ def create_material_request_for_other_accessories(sales_order, schedule_date):
     for acc in size_sensitive_items:
         mr.append("items", {
             "item_code":     acc["item_code"],
-            "qty":           acc["qty"],
+            "qty":           round(float(acc["qty"])),
             "custom_size":   acc["custom_size"],
             "custom_ean":    acc["custom_ean"],
             "schedule_date": schedule_date,

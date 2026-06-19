@@ -102,7 +102,7 @@ def create_material_request_for_dyeing_service(sales_order, schedule_date):
             "item_code": "Dyeing Services",
             "custom_fabric_item": fabric_item_code,
             "custom_color": color,           # store color on child row
-            "qty": deducted_qty,
+            "qty": round(float(deducted_qty)),
             "schedule_date": schedule,
             "uom": service_uom,
             "warehouse": default_warehouse,

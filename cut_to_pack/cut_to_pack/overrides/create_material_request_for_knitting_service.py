@@ -98,7 +98,7 @@ def create_material_request_for_knitting_service(sales_order, schedule_date):
         mr.append("items", {
             "item_code"          : "Knitting Services",  # hardcoded service item
             "custom_fabric_item" : fabric_item_code,     # from Job Costing Fabric.item_code
-            "qty"                : float(qty)-(float(qty)*(settings.knitting_deduction_percentage/100)),
+            "qty"                : round(float(qty)-(float(qty)*(settings.knitting_deduction_percentage/100))),
             "schedule_date"      : schedule,
             "uom"                : service_uom,
             "warehouse"          : default_warehouse,
