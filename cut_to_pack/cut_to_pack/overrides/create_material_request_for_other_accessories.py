@@ -142,6 +142,7 @@ def create_material_request_for_other_accessories(sales_order, schedule_date):
     mr.custom_buying_department = so.custom_buying_department
     mr.custom_article_no = so.custom_article_no
     mr.custom_style = so.custom_style
+    mr.custom_product = so.custom_product
       # remove if field does not exist
 
     # Grouped rows (size_sensitive = 0)

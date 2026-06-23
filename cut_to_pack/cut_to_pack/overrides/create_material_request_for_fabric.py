@@ -97,6 +97,7 @@ def create_material_request_for_fabric(sales_order,schedule_date):
     mr.custom_buying_department = so.custom_buying_department
     mr.custom_article_no = so.custom_article_no
     mr.custom_style = so.custom_style
+    mr.custom_product = so.custom_product
 
     for yarn_item, yarn_qty in grouped_items.items():
         mr.append("items", {
