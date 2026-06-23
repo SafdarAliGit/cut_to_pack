@@ -88,7 +88,7 @@ def create_po_from_material_request(material_request):
 		# Carry the MR reference on the PO for traceability
 		if hasattr(po, "custom_material_request"):
 			po.custom_material_request = material_request
-			
+
 		po.custom_article_no = mr_doc.custom_article_no
 		po.custom_style = mr_doc.custom_style
 		po.custom_product = mr_doc.custom_product
@@ -112,6 +112,7 @@ def create_po_from_material_request(material_request):
 			po_item.rate    		   = item_row.rate
 			po_item.custom_yarn_mill   = po.custom_yarn_mill
 			po_item.custom_brooker     = po.custom_brooker
+			po_item.custom_excess_percentage = get_excess_percentage(item_row.item_code)
 
 		po.set_missing_values()
 		po.flags.ignore_permissions = True
@@ -127,3 +128,9 @@ def create_po_from_material_request(material_request):
 		"created":       created_pos,
 		"skipped_items": skipped_count,
 	}
+
+def get_excess_percentage(item_code):
+	excess_percentage = frappe.db.get_value("Item", item_code, "custom_excess_percentage")
+	if excess_percentage is None:
+		excess_percentage = 0
+	return excess_percentage
