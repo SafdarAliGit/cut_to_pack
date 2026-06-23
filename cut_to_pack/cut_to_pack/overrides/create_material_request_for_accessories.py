@@ -137,6 +137,9 @@ def create_material_request_for_accessories(sales_order, schedule_date):
     mr.custom_request_for    = "Accessories"
     mr.custom_customer       = so.customer
     mr.custom_po_no          = so.po_no
+    mr.custom_buying_department = so.custom_buying_department
+    mr.custom_article_no = so.custom_article_no
+    mr.custom_style = so.custom_style
 
     mr.custom_merchandisers_name = so.custom_merchandisers_name
       # remove if field does not exist

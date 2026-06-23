@@ -92,6 +92,9 @@ def create_material_request_for_knitting_service(sales_order, schedule_date):
     mr.custom_sales_order        = sales_order
     mr.custom_request_for        = "Knitting Services"
     mr.custom_merchandisers_name = so.custom_merchandisers_name
+    mr.custom_buying_department = so.custom_buying_department
+    mr.custom_article_no = so.custom_article_no
+    mr.custom_style = so.custom_style
     
 
     for fabric_item_code, qty in grouped_items.items():
