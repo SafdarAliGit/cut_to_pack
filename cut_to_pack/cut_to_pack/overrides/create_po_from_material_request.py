@@ -88,6 +88,10 @@ def create_po_from_material_request(material_request):
 		# Carry the MR reference on the PO for traceability
 		if hasattr(po, "custom_material_request"):
 			po.custom_material_request = material_request
+			
+		po.custom_article_no = mr_doc.custom_article_no
+		po.custom_style = mr_doc.custom_style
+		po.custom_product = mr_doc.custom_product
 
 		for item_row in items:
 			po_item = po.append("items", {})
