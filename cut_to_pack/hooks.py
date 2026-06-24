@@ -13,6 +13,9 @@ doc_events = {
     },
     "Article": {
         "on_update": "cut_to_pack.cut_to_pack.doctype.article.article.on_update",
+    },
+     "Delivery Note": {
+        "validate": "cut_to_pack.cut_to_pack.overrides.update_delivery_note_totals.update_delivery_note_totals",
     }
 }
 doctype_js = {

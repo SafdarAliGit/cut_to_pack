@@ -12,16 +12,19 @@
   "article_name",
   "color",
   "odra_percent",
+  "gross_weight",
   "column_break_1",
   "item_group",
   "default_uom",
   "gsm",
   "oba_percent",
+  "net_weight",
   "column_break_2",
   "style",
   "article_description",
   "maintain_stock",
   "has_batch_no",
+  "weight_uom",
   "section_break_1",
   "article_sku"
  ],
@@ -116,6 +119,24 @@
    "fieldtype": "Table",
    "label": "Article SKU",
    "options": "Article SKU"
+  },
+  {
+   "fieldname": "gross_weight",
+   "fieldtype": "Float",
+   "label": "Gross Weight",
+   "precision": "2"
+  },
+  {
+   "fieldname": "net_weight",
+   "fieldtype": "Float",
+   "label": "Net Weight",
+   "precision": "2"
+  },
+  {
+   "fieldname": "weight_uom",
+   "fieldtype": "Link",
+   "label": "Weight UOM",
+   "options": "UOM"
   }
  ],
  "index_web_pages_for_search": 1,
@@ -125,7 +146,7 @@
    "link_fieldname": "item_code"
   }
  ],
- "modified": "2026-06-22 18:34:56.174161",
+ "modified": "2026-06-24 18:06:09.048765",
  "modified_by": "Administrator",
  "module": "Cut To Pack",
  "name": "Article",
