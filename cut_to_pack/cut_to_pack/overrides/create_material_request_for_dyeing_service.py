@@ -99,6 +99,7 @@ def create_material_request_for_dyeing_service(sales_order, schedule_date):
     mr.custom_article_no = so.custom_article_no
     mr.custom_style = so.custom_style
     mr.custom_product = so.custom_product
+    mr.custom_inquiry_cost_sheet_garment = master
 
     for (fabric_item_code, color), qty in grouped_items.items():
         deducted_qty = flt(qty) * (1 - deduction_pct / 100)
