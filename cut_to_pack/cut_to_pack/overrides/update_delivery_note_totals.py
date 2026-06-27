@@ -25,6 +25,11 @@ def update_delivery_note_totals(doc, method=None):
             item.precision("custom_total_gross_weight")
         )
 
+        item.custom_net_weight_per_carton = flt(
+            item.custom_total_carton * flt(item.weight_per_unit),
+            item.precision("custom_net_weight_per_carton")
+        )
+
         item.custom_total_carton = flt(
             qty / flt(item.custom_pcs_per_ctn),
             item.precision("custom_total_carton")
