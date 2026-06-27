@@ -56,8 +56,8 @@ def _item_field_map(doc):
         "over_delivery_receipt_allowance"  : doc.odra_percent,
         "over_billing_allowance"           : doc.oba_percent,
         "custom_gross_weight"              : doc.gross_weight,
-        "custom_net_weight"                : doc.net_weight,
-        "custom_weight_uom"                : doc.weight_uom,
+        "weight_per_unit"                  : doc.net_weight,
+        "weight_uom"                       : doc.weight_uom,
     }
 
 
