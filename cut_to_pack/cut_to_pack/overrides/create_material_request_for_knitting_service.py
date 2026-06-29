@@ -60,7 +60,7 @@ def create_material_request_for_knitting_service(sales_order, schedule_date):
         fabric_items = frappe.get_all(
             "Job Costing Fabric",
             filters={"parent": master},
-            fields=["item_code", "qty"]   # item_code -> custom_fabric_item
+            fields=["item_code", "yarn_qty"]   # item_code -> custom_fabric_item
         )
 
         yarn_items = frappe.get_all(
@@ -79,7 +79,7 @@ def create_material_request_for_knitting_service(sales_order, schedule_date):
 
         for fabric in fabric_items:
             fabric_item_code = fabric.item_code
-            total_qty        = flt(fabric.qty) * so_qty
+            total_qty        = flt(fabric.yarn_qty) * so_qty
             grouped_items[fabric_item_code] = grouped_items.get(fabric_item_code, 0) + total_qty
 
     if not grouped_items:
