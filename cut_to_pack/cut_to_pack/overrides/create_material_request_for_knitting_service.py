@@ -137,7 +137,7 @@ def create_material_request_for_knitting_service(sales_order, schedule_date):
             "bags": row.bags,
             "yarn_qty": row.yarn_qty,
             "part": row.part,
-            "req_yarn_qty": total_ab_qty
+            "req_yarn_qty": total_ab_qty * (row.yarn_qty or 0)  # proportional allocation
         })
 
     mr.insert()
