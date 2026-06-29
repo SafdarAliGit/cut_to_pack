@@ -19,7 +19,8 @@
   "fabric_kg",
   "bags",
   "yarn_qty",
-  "part"
+  "part",
+  "req_yarn_qty"
  ],
  "fields": [
   {
@@ -131,12 +132,19 @@
    "in_list_view": 1,
    "label": "Part",
    "options": "\nShirt\nT-Shirt\nJacket\nHoodie\nBarmuda\nKids\nTrouser\nJeans"
+  },
+  {
+   "fieldname": "req_yarn_qty",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Req Yarn Qty",
+   "precision": "4"
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-06-29 11:32:08.114960",
+ "modified": "2026-06-29 14:32:28.213629",
  "modified_by": "Administrator",
  "module": "Cut To Pack",
  "name": "Yarn Detail",

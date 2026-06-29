@@ -35,6 +35,7 @@ def create_material_request_for_knitting_service(sales_order, schedule_date):
 
     # key: fabric_item_code, value: total_qty
     grouped_items = {}
+    total_ab_qty = sum(flt(row.custom_ab_qty) for row in so.items) or 0
 
     for item in so.items:
         article_no = item.item_code
@@ -82,6 +83,8 @@ def create_material_request_for_knitting_service(sales_order, schedule_date):
             total_qty        = flt(fabric.yarn_qty) * so_qty
             grouped_items[fabric_item_code] = grouped_items.get(fabric_item_code, 0) + total_qty
 
+        
+
     if not grouped_items:
         frappe.throw("No fabric items found to create Material Request.")
 
@@ -119,7 +122,23 @@ def create_material_request_for_knitting_service(sales_order, schedule_date):
         })
         
     for row in yarn_items:
-        mr.append("custom_yarn_detail", row)
+        mr.append("custom_yarn_detail", {
+            "item_code": row.item_code,
+            "item_name": row.item_name,
+            "yarn_item": row.yarn_item,
+            "ratio": row.ratio,
+            "uom": row.uom,
+            "qty": row.qty,
+            "rate": row.rate,
+            "amount": row.amount,
+            "rate_lbs": row.rate_lbs,
+            "pcs": row.pcs,
+            "fabric_kg": row.fabric_kg,
+            "bags": row.bags,
+            "yarn_qty": row.yarn_qty,
+            "part": row.part,
+            "req_yarn_qty": total_ab_qty
+        })
 
     mr.insert()
     return mr
