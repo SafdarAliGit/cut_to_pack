@@ -63,6 +63,13 @@ def create_material_request_for_knitting_service(sales_order, schedule_date):
             fields=["item_code", "qty"]   # item_code -> custom_fabric_item
         )
 
+        yarn_items = frappe.get_all(
+            "Job Costing Fabric",
+            filters={"parent": master},
+            fields=["item_code", "item_name", "yarn_item", "ratio", "uom", "qty",
+                    "rate", "amount", "rate_lbs", "pcs", "fabric_kg", "bags", "yarn_qty", "part"]
+        )
+
         if not fabric_items:
             frappe.msgprint(
                 f"No fabric items in Cost Sheet: <b>{master}</b>. Skipping.",
@@ -110,6 +117,9 @@ def create_material_request_for_knitting_service(sales_order, schedule_date):
             "custom_price_list":get_price_list_by_item_code("Knitting Services").get("price_list") or "",
             "rate":get_price_list_by_item_code("Knitting Services").get("price_list_rate") or 0
         })
+        
+    for row in yarn_items:
+        mr.append("custom_yarn_detail", row)
 
     mr.insert()
     return mr
