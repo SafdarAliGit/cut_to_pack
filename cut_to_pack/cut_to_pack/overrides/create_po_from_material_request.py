@@ -113,9 +113,26 @@ def create_po_from_material_request(material_request):
 			po_item.custom_yarn_mill   = po.custom_yarn_mill
 			po_item.custom_brooker     = po.custom_brooker
 			po_item.custom_excess_percentage = get_excess_percentage(item_row.item_code)
+
 		if mr_doc.custom_request_for == "Knitting Services":
 			for row in mr_doc.custom_yarn_detail:
-				po.append("custom_yarn_detail_po", row)
+				po.append("custom_yarn_detail_po", {
+				"item_code": row.item_code,
+				"item_name": row.item_name,
+				"yarn_item": row.yarn_item,
+				"ratio": row.ratio,
+				"uom": row.uom,	
+				"qty": row.qty,
+				"rate": row.rate,
+				"amount": row.amount,
+				"rate_lbs": row.rate_lbs,
+				"pcs": row.pcs,
+				"fabric_kg": row.fabric_kg,
+				"bags": row.bags,
+				"yarn_qty": row.yarn_qty,
+				"part": row.part,
+				"req_yarn_qty": row.req_yarn_qty
+        		})
 	
 		po.set_missing_values()
 		po.flags.ignore_permissions = True
