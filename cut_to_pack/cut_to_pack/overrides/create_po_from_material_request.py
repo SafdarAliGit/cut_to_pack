@@ -113,6 +113,7 @@ def create_po_from_material_request(material_request):
 			po_item.custom_yarn_mill   = po.custom_yarn_mill
 			po_item.custom_brooker     = po.custom_brooker
 			po_item.custom_excess_percentage = get_excess_percentage(item_row.item_code)
+			po_item.custom_fabric_item  = item_row.custom_fabric_item
 
 		if mr_doc.custom_request_for == "Knitting Services":
 			for row in mr_doc.custom_yarn_detail:
