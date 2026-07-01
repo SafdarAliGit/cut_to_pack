@@ -116,7 +116,7 @@ def create_material_request_for_knitting_service(sales_order, schedule_date):
             "item_code"          : "Knitting Services",  # hardcoded service item
             "custom_fabric_item" : fabric_item_code,     # from Job Costing Fabric.item_code
             "custom_part"        : part,                 # from Job Costing Fabric.part
-            "qty"                : round(float(qty)-(float(qty)*(settings.knitting_deduction_percentage/100))),
+            "qty"                : round(float(qty)-(float(qty)*(settings.knitting_deduction_percentage/100)),2),
             "schedule_date"      : schedule,
             "uom"                : service_uom,
             "warehouse"          : default_warehouse,
@@ -141,7 +141,7 @@ def create_material_request_for_knitting_service(sales_order, schedule_date):
             "yarn_qty": row.yarn_qty,
             "part": row.part,
             "req_yarn_qty": total_ab_qty * (row.yarn_qty or 0),
-            "fabric_qty": (total_ab_qty * (row.yarn_qty or 0)) - ((total_ab_qty * (row.yarn_qty or 0)) * (settings.knitting_deduction_percentage / 100))
+            "fabric_qty": round((total_ab_qty * (row.yarn_qty or 0)) - ((total_ab_qty * (row.yarn_qty or 0)) * (settings.knitting_deduction_percentage / 100)),2)
         })
 
     mr.insert()
