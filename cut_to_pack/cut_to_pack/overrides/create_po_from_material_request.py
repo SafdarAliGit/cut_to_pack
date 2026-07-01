@@ -114,6 +114,8 @@ def create_po_from_material_request(material_request):
 			po_item.custom_brooker     = po.custom_brooker
 			po_item.custom_excess_percentage = get_excess_percentage(item_row.item_code)
 			po_item.custom_fabric_item  = item_row.custom_fabric_item
+			po_item.custom_part          = item_row.custom_part
+
 
 		if mr_doc.custom_request_for == "Knitting Services":
 			for row in mr_doc.custom_yarn_detail:
@@ -132,7 +134,8 @@ def create_po_from_material_request(material_request):
 				"bags": row.bags,
 				"yarn_qty": row.yarn_qty,
 				"part": row.part,
-				"req_yarn_qty": row.req_yarn_qty
+				"req_yarn_qty": row.req_yarn_qty,
+				"fabric_qty": row.fabric_qty
         		})
 	
 		po.set_missing_values()
