@@ -31,7 +31,7 @@ def update_raw_material_consumption(doc, method):
                 "Yarn Detail PO",
                 filters={"parent": po_no, "parenttype": "Purchase Order",
                          "parentfield": "custom_yarn_detail_po"},
-                fields=["item_code", "yarn_item", "qty", "yarn_qty", "part"],
+                fields=["item_code", "yarn_item", "qty", "yarn_qty","uom", "part"],
             )
 
         for yd in po_yarn_cache[po_no]:
@@ -45,12 +45,14 @@ def update_raw_material_consumption(doc, method):
 
             qty = flt(pr_item.qty)
             yarn_qty = flt(yd.yarn_qty)
+            uom = yd.uom
 
             new_rows.append({
                 "item_code": fabric_item,
                 "yarn_item": yd.yarn_item,
                 "qty": qty,
                 "yarn_qty": yarn_qty,
+                "uom": uom,
                 "part": yd.part,
                 "purchase_order": po_no,
                 "yarn_consumption_qty": flt(yarn_qty * qty * 2.2046),
