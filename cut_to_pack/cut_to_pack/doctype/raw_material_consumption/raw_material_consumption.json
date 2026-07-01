@@ -7,7 +7,6 @@
  "engine": "InnoDB",
  "field_order": [
   "item_code",
-  "item_name",
   "yarn_item",
   "uom",
   "qty",
@@ -25,14 +24,6 @@
    "label": "Fabric Item",
    "options": "Item",
    "reqd": 1
-  },
-  {
-   "columns": 3,
-   "fetch_from": "item_code.item_name",
-   "fieldname": "item_name",
-   "fieldtype": "Data",
-   "in_list_view": 1,
-   "label": "Item Name"
   },
   {
    "fieldname": "yarn_item",
@@ -91,7 +82,7 @@
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-07-01 15:53:53.213599",
+ "modified": "2026-07-01 17:34:28.216968",
  "modified_by": "Administrator",
  "module": "Cut To Pack",
  "name": "Raw Material Consumption",
