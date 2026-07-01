@@ -61,7 +61,7 @@ def create_material_request_for_knitting_service(sales_order, schedule_date):
         fabric_items = frappe.get_all(
             "Job Costing Fabric",
             filters={"parent": master},
-            fields=["item_code", "yarn_qty"]   # item_code -> custom_fabric_item
+            fields=["item_code","part", "yarn_qty"]   # item_code -> custom_fabric_item
         )
 
         yarn_items = frappe.get_all(
@@ -80,8 +80,10 @@ def create_material_request_for_knitting_service(sales_order, schedule_date):
 
         for fabric in fabric_items:
             fabric_item_code = fabric.item_code
+            part = fabric.part
+            key = (fabric_item_code, part)
             total_qty        = flt(fabric.yarn_qty) * so_qty
-            grouped_items[fabric_item_code] = grouped_items.get(fabric_item_code, 0) + total_qty
+            grouped_items[key] = grouped_items.get(key, 0) + total_qty
 
         
 
@@ -109,10 +111,11 @@ def create_material_request_for_knitting_service(sales_order, schedule_date):
     mr.custom_inquiry_cost_sheet_garment = master
     
 
-    for fabric_item_code, qty in grouped_items.items():
+    for (fabric_item_code, part), qty in grouped_items.items():
         mr.append("items", {
             "item_code"          : "Knitting Services",  # hardcoded service item
             "custom_fabric_item" : fabric_item_code,     # from Job Costing Fabric.item_code
+            "custom_part"        : part,                 # from Job Costing Fabric.part
             "qty"                : round(float(qty)-(float(qty)*(settings.knitting_deduction_percentage/100))),
             "schedule_date"      : schedule,
             "uom"                : service_uom,
