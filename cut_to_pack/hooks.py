@@ -16,7 +16,10 @@ doc_events = {
     },
      "Delivery Note": {
         "validate": "cut_to_pack.cut_to_pack.overrides.update_delivery_note_totals.update_delivery_note_totals",
-    }
+    },
+    "Purchase Receipt": {
+        "validate": "cut_to_pack.cut_to_pack.overrides.update_raw_material_consumption.update_raw_material_consumption",
+    },
 }
 doctype_js = {
     "Sales Order" : "public/js/sales_order.js",
