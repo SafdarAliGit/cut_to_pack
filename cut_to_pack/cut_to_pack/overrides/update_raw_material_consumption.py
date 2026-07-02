@@ -48,7 +48,7 @@ def update_raw_material_consumption(doc, method):
                 "purchase_order": po_no,
                 "ratio": yd.ratio,
                 "fabric_qty": yd.fabric_qty,
-                "yarn_consumption_qty": round(((qty*yd.ratio/100)*settings.knitting_deduction_percentage)+(qty*yd.ratio/100), 2),
+                "yarn_consumption_qty": round((qty*yd.ratio/100) + ((qty*yd.ratio/100) * settings.knitting_deduction_percentage/100), 2),
             })
 
     doc.set("custom_raw_material_consumption", [])
