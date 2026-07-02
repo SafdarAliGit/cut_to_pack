@@ -26,7 +26,7 @@ def update_raw_material_consumption(doc, method):
                 "Yarn Detail PO",
                 filters={"parent": po_no, "parenttype": "Purchase Order",
                          "parentfield": "custom_yarn_detail_po"},
-                fields=["item_code", "yarn_item", "qty", "yarn_qty","uom", "part"],
+                fields=["item_code", "yarn_item", "qty", "yarn_qty","uom", "part","ratio","fabric_qty"],
             )
 
         for yd in po_yarn_cache[po_no]:
@@ -46,7 +46,9 @@ def update_raw_material_consumption(doc, method):
                 "uom": uom,
                 "part": yd.part,
                 "purchase_order": po_no,
-                "yarn_consumption_qty": flt(yarn_qty * qty * 2.2046),
+                "ratio": yd.ratio,
+                "fabric_qty": yd.fabric_qty,
+                "yarn_consumption_qty": flt(((yd.fabric_qty or 0) / (yd.ratio * 1/100)) * qty, 2),
             })
 
     doc.set("custom_raw_material_consumption", [])
