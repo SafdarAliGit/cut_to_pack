@@ -19,6 +19,7 @@ doc_events = {
     },
     "Purchase Receipt": {
         "validate": "cut_to_pack.cut_to_pack.overrides.update_raw_material_consumption.update_raw_material_consumption",
+        "on_submit": "cut_to_pack.cut_to_pack.overrides.create_manufacture_stock_entries.create_manufacture_stock_entries"
     },
 }
 doctype_js = {
@@ -29,7 +30,7 @@ doctype_js = {
     }
 
 
-    
+
 
 # Apps
 # ------------------
