@@ -9,7 +9,7 @@ def update_raw_material_consumption(doc, method):
     `custom_yarn_detail_po` child table of the linked Purchase Order.
     Match requires BOTH item_code AND part to be equal.
     """
-
+    settings = frappe.get_single("Cut to Pack Settings")
     po_yarn_cache = {}
     new_rows = []
 
@@ -48,9 +48,11 @@ def update_raw_material_consumption(doc, method):
                 "purchase_order": po_no,
                 "ratio": yd.ratio,
                 "fabric_qty": yd.fabric_qty,
-                "yarn_consumption_qty": flt(((yd.fabric_qty or 0) / (yd.ratio * 1/100)) * qty, 2),
+                "yarn_consumption_qty": round(((qty*yd.ratio/100)*settings.knitting_deduction_percentage)+(qty*yd.ratio/100), 2),
             })
 
     doc.set("custom_raw_material_consumption", [])
     for row in new_rows:
         doc.append("custom_raw_material_consumption", row)
+
+
