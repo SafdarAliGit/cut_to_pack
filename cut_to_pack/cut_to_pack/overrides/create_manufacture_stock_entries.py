@@ -10,6 +10,11 @@ def create_manufacture_stock_entries(doc, method):
     consuming raw materials matched from `custom_raw_material_consumption`
     via (custom_fabric_item, custom_part) == (item_code, part).
     """
+    rm_warehouse = frappe.db.get_value("Supplier", doc.supplier, "custom_supplier_warehouse")
+
+    if not rm_warehouse:
+        frappe.throw("No Supplier Warehouse set for Supplier {0} for raw materials - cannot auto-create Manufacture Stock Entries".format(doc.supplier))
+
     if not doc.get("custom_raw_material_consumption"):
         return
 
@@ -47,8 +52,9 @@ def build_manufacture_stock_entry(pr, fg_row, raw_materials):
     se.posting_date = pr.posting_date
     se.posting_time = pr.posting_time
 
+
     # --- Resolve raw material warehouse (= supplier name) ---
-    rm_warehouse = pr.supplier
+    
 
     # --- Raw materials consumed ---
     for rm in raw_materials:
