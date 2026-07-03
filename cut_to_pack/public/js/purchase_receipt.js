@@ -6,7 +6,7 @@ frappe.ui.form.on("Purchase Receipt", {
                     __("This will create Stock Entries (Manufacture) for all matched finished items. Continue?"),
                     () => {
                         frappe.call({
-                            method: "cut_to_pack.cut_to_pack.utils.purchase_receipt.create_manufacture_stock_entries",
+                            method: "cut_to_pack.cut_to_pack.overrides.build_manufacture_stock_entry.build_manufacture_stock_entry",
                             args: {
                                 purchase_receipt: frm.doc.name
                             },
