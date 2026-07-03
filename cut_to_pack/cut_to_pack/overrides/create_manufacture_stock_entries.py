@@ -84,7 +84,7 @@ def create_manufacture_stock_entries(purchase_receipt):
     return {"created": created, "skipped": skipped}
 
 
-def build_manufacture_stock_entry(pr, fg_row, raw_materials, rm_warehouse):
+def create_manufacture_stock_entries(pr, fg_row, raw_materials, rm_warehouse):
     se = frappe.new_doc("Stock Entry")
     se.stock_entry_type = "Manufacture"
     se.purpose = "Manufacture"
