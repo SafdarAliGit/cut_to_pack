@@ -1,0 +1,42 @@
+frappe.ui.form.on("Purchase Receipt", {
+    refresh(frm) {
+        if (frm.doc.docstatus === 1) {
+            frm.add_custom_button(__("Create Manufacture Stock Entries"), () => {
+                frappe.confirm(
+                    __("This will create Stock Entries (Manufacture) for all matched finished items. Continue?"),
+                    () => {
+                        frappe.call({
+                            method: "cut_to_pack.cut_to_pack.utils.purchase_receipt.create_manufacture_stock_entries",
+                            args: {
+                                purchase_receipt: frm.doc.name
+                            },
+                            freeze: true,
+                            freeze_message: __("Creating Stock Entries..."),
+                            callback: (r) => {
+                                if (!r.exc) {
+                                    const { created, skipped } = r.message || {};
+                                    if (created && created.length) {
+                                        frappe.show_alert({
+                                            message: __("Created {0} Stock Entr{1}: {2}", [
+                                                created.length,
+                                                created.length === 1 ? "y" : "ies",
+                                                created.join(", ")
+                                            ]),
+                                            indicator: "green"
+                                        });
+                                    }
+                                    if (skipped && skipped.length) {
+                                        frappe.show_alert({
+                                            message: __("Skipped rows (no raw material match): {0}", [skipped.join(", ")]),
+                                            indicator: "orange"
+                                        });
+                                    }
+                                }
+                            }
+                        });
+                    }
+                );
+            });
+        }
+    }
+});

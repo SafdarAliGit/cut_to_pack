@@ -19,15 +19,15 @@ doc_events = {
     },
     "Purchase Receipt": {
         "validate": "cut_to_pack.cut_to_pack.overrides.update_raw_material_consumption.update_raw_material_consumption",
-        "on_submit": "cut_to_pack.cut_to_pack.overrides.create_manufacture_stock_entries.create_manufacture_stock_entries"
     },
 }
 doctype_js = {
     "Sales Order" : "public/js/sales_order.js",
     "Purchase Order":"public/js/purchase_order.js",
     "Price List": "public/js/price_list.js",
-    "Material Request": "public/js/material_request.js"
-    }
+    "Material Request": "public/js/material_request.js",
+    "Purchase Receipt": "public/js/purchase_receipt.js",
+}
 
 
 
