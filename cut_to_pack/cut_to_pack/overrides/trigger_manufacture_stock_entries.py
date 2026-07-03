@@ -68,7 +68,7 @@ def trigger_manufacture_stock_entries(purchase_receipt):
             skipped.append(fg_row.idx)
             continue
 
-        se = build_manufacture_stock_entry(doc, fg_row, raw_materials, rm_warehouse)
+        se = create_manufacture_stock_entries(doc, fg_row, raw_materials, rm_warehouse)
         se.insert(ignore_permissions=True)
         se.submit()
         created.append(se.name)
