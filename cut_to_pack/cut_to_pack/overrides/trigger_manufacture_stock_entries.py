@@ -4,7 +4,7 @@ from frappe.utils import flt
 
 
 @frappe.whitelist()
-def create_manufacture_stock_entries(purchase_receipt):
+def trigger_manufacture_stock_entries(purchase_receipt):
     """
     Whitelisted entry point - call from a button on Purchase Receipt.
     Creates one Stock Entry (Manufacture) per finished item row in `items`,
