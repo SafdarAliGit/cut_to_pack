@@ -100,7 +100,7 @@ def create_manufacture_stock_entries(pr, fg_row, raw_materials, rm_warehouse):
     for rm in raw_materials:
         se.append("items", {
             "item_code": rm.yarn_item,
-            "qty": flt(rm.yarn_consumption_qty),
+            "qty": flt(rm.yarn_consumption_qty) * 2.2046,
             "s_warehouse": rm_warehouse,
             "is_finished_item": 0,
             "allow_zero_valuation_rate": 1
