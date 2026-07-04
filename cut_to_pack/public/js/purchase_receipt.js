@@ -1,6 +1,6 @@
 frappe.ui.form.on("Purchase Receipt", {
     refresh(frm) {
-        if (frm.doc.docstatus === 1) {
+        if (frm.doc.docstatus === 1 && frm.doc.custom_request_for === "Knitting Services") {
             frm.add_custom_button(__("Knitting Entries"), () => {
                 frappe.confirm(
                     __("This will create Stock Entries (Manufacture) for all matched finished items. Continue?"),

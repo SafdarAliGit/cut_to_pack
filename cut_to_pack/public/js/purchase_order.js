@@ -1,5 +1,13 @@
-frappe.ui.form.on("Purchase Order",function(){
-
+frappe.ui.form.on("Purchase Order", {
+    refresh(frm) {
+        if (frm.doc.custom_request_for === "Dyeing Services") {
+            frm.add_custom_button(__("Fabric Issue Entry"), () => {
+                frappe.new_doc("Fabric Issue Entry", {
+                    purchase_order_no: frm.doc.name
+                });
+            });
+        }
+    }
 })
 
 frappe.ui.form.on("Purchase Order Item", {
