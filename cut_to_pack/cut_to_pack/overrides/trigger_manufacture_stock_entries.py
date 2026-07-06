@@ -103,7 +103,8 @@ def create_manufacture_stock_entries(pr, fg_row, raw_materials, rm_warehouse):
             "qty": flt(rm.yarn_consumption_qty) * 2.2046,
             "s_warehouse": rm_warehouse,
             "is_finished_item": 0,
-            "allow_zero_valuation_rate": 1
+            "allow_zero_valuation_rate": 1,
+            "use_serial_batch_fields": 1,
         })
 
     # --- Finished item produced ---
@@ -112,6 +113,7 @@ def create_manufacture_stock_entries(pr, fg_row, raw_materials, rm_warehouse):
         "qty": flt(fg_row.qty),
         "t_warehouse": fg_row.warehouse,
         "is_finished_item": 1,
+        "use_serial_batch_fields": 1,
     })
     se.fg_completed_qty = flt(fg_row.qty)
 
