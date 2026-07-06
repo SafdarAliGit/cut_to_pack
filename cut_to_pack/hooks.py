@@ -19,6 +19,7 @@ doc_events = {
     },
     "Purchase Receipt": {
         "validate": "cut_to_pack.cut_to_pack.overrides.update_raw_material_consumption.update_raw_material_consumption",
+        "after_insert": "cut_to_pack.cut_to_pack.overrides.create_batch_in_purchase_receipt.create_batches_for_greige_lot"
     },
 }
 doctype_js = {

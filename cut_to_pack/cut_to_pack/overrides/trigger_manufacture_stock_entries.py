@@ -114,6 +114,7 @@ def create_manufacture_stock_entries(pr, fg_row, raw_materials, rm_warehouse):
         "t_warehouse": fg_row.warehouse,
         "is_finished_item": 1,
         "use_serial_batch_fields": 1,
+        "batch_no": fg_row.custom_greige_lot_no,
     })
     se.fg_completed_qty = flt(fg_row.qty)
 
