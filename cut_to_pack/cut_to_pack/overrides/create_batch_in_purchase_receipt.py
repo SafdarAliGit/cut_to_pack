@@ -21,7 +21,7 @@ def create_batches_for_greige_lot(doc, method):
         batch = frappe.get_doc({
             "doctype": "Batch",
             "batch_id": batch_name,
-            "item": row.item_code,
+            "item": row.custom_fabric_item,
             "reference_doctype": "Purchase Receipt",
             "reference_name": doc.name,
         })
