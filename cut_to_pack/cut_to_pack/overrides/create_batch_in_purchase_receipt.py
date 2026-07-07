@@ -33,8 +33,7 @@ def create_batches_for_greige_lot(doc, method):
             "Purchase Receipt Item",
             row.name,
             {
-                "custom_greige_lot_no": batch.name,
-                "batch_no": batch.name,
+                "custom_greige_lot_no": batch.name
             },
             update_modified=False,
         )
