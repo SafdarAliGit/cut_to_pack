@@ -136,7 +136,8 @@ def create_po_from_material_request(material_request):
 				"yarn_qty": row.yarn_qty,
 				"part": row.part,
 				"req_yarn_qty": row.req_yarn_qty,
-				"fabric_qty": row.fabric_qty
+				"fabric_qty": row.fabric_qty,
+				"color": row.color,
         		})
 	
 		po.set_missing_values()

@@ -21,7 +21,8 @@
   "yarn_qty",
   "part",
   "req_yarn_qty",
-  "fabric_qty"
+  "fabric_qty",
+  "color"
  ],
  "fields": [
   {
@@ -44,6 +45,7 @@
   {
    "fieldname": "yarn_item",
    "fieldtype": "Link",
+   "in_list_view": 1,
    "label": "Yarn Item",
    "options": "Item",
    "reqd": 1
@@ -147,12 +149,19 @@
    "fieldtype": "Float",
    "in_list_view": 1,
    "label": "Fabric Qty"
+  },
+  {
+   "fieldname": "color",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Color",
+   "options": "Color"
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-07-03 15:35:39.344457",
+ "modified": "2026-07-08 16:30:06.480625",
  "modified_by": "Administrator",
  "module": "Cut To Pack",
  "name": "Yarn Detail",

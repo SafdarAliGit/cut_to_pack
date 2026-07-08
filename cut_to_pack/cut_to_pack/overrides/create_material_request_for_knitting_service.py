@@ -68,7 +68,7 @@ def create_material_request_for_knitting_service(sales_order, schedule_date):
             "Job Costing Fabric",
             filters={"parent": master},
             fields=["item_code", "item_name", "yarn_item", "ratio", "uom", "qty",
-                    "rate", "amount", "rate_lbs", "pcs", "fabric_kg", "bags", "yarn_qty", "part"]
+                    "rate", "amount", "rate_lbs", "pcs", "fabric_kg", "bags", "yarn_qty", "part","color"]
         )
 
         if not fabric_items:
@@ -143,7 +143,8 @@ def create_material_request_for_knitting_service(sales_order, schedule_date):
             "yarn_qty": row.yarn_qty,
             "part": row.part,
             "req_yarn_qty": total_ab_qty * (row.yarn_qty or 0),
-            "fabric_qty": round((total_ab_qty * (row.yarn_qty or 0)) - ((total_ab_qty * (row.yarn_qty or 0)) * (settings.knitting_deduction_percentage / 100)),2)
+            "fabric_qty": round((total_ab_qty * (row.yarn_qty or 0)) - ((total_ab_qty * (row.yarn_qty or 0)) * (settings.knitting_deduction_percentage / 100)),2),
+            "color": row.color,
         })
 
     mr.insert()
