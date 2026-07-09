@@ -47,7 +47,7 @@ class FabricIssueEntry(Document):
 	def update_purchase_order_issued_qty(self, multiplier):
 		po_item_qty = {}
 		for item in self.fabric_issue_entry_item:
-			po_item = get_matching_po_item(self.purchase_order_no, item.fabric_item)
+			po_item = get_matching_po_item(self.purchase_order_no, item.fabric_item, item.color)
 			if not po_item:
 				continue
 			po_item_qty[po_item.name] = po_item_qty.get(po_item.name, 0) + flt(item.qty)
@@ -59,26 +59,26 @@ class FabricIssueEntry(Document):
 			)
 
 
-def get_matching_po_item(purchase_order, fabric_item):
+def get_matching_po_item(purchase_order, fabric_item, color):
 	"""Find the Purchase Order Item row matching a Fabric Issue Entry Item's fabric_item."""
 	if not purchase_order or not fabric_item:
 		return None
 
 	return frappe.db.get_value(
 		"Purchase Order Item",
-		{"parent": purchase_order, "custom_fabric_item": fabric_item},
+		{"parent": purchase_order, "custom_fabric_item": fabric_item, "custom_color": color},
 		["name", "qty", "custom_issued_qty"],
 		as_dict=True,
 	)
 
 
 @frappe.whitelist()
-def get_available_qty(purchase_order, fabric_item):
+def get_available_qty(purchase_order, fabric_item, color):
 	"""Available qty (Purchase Order Item.qty - custom_issued_qty) for client-side validation."""
 	if not frappe.has_permission("Purchase Order", "read", purchase_order):
 		frappe.throw(_("Not permitted"), frappe.PermissionError)
 
-	po_item = get_matching_po_item(purchase_order, fabric_item)
+	po_item = get_matching_po_item(purchase_order, fabric_item, color)
 	if not po_item:
 		return 0
 

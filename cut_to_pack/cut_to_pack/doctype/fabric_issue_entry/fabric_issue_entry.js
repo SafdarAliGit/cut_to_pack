@@ -72,7 +72,8 @@ function validate_issued_qty(frm, cdt, cdn) {
 		method: "cut_to_pack.cut_to_pack.doctype.fabric_issue_entry.fabric_issue_entry.get_available_qty",
 		args: {
 			purchase_order: frm.doc.purchase_order_no,
-			fabric_item: row.fabric_item
+			fabric_item: row.fabric_item,
+			color: row.custom_color
 		},
 		callback(r) {
 			let available_qty = flt(r.message);
