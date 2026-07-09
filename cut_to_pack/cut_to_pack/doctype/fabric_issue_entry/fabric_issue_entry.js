@@ -73,7 +73,7 @@ function validate_issued_qty(frm, cdt, cdn) {
 		args: {
 			purchase_order: frm.doc.purchase_order_no,
 			fabric_item: row.fabric_item,
-			color: row.custom_color
+			color: row.color
 		},
 		callback(r) {
 			let available_qty = flt(r.message);
