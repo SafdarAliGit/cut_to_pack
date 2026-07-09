@@ -52,9 +52,9 @@ frappe.ui.form.on("Fabric Issue Entry Item", {
 	// color(frm, cdt, cdn) {
 	// 	validate_issued_qty(frm, cdt, cdn);
 	// },
-	dyeing_wastage_percentage(frm, cdt, cdn) {
-		calculate_dyed_fabric_qty(cdt, cdn);
-	}
+	// dyeing_wastage_percentage(frm, cdt, cdn) {
+	// 	calculate_dyed_fabric_qty(cdt, cdn);
+	// }
 });
 
 function calculate_dyed_fabric_qty(cdt, cdn) {
