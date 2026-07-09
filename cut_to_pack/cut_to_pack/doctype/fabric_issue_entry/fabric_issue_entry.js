@@ -80,7 +80,7 @@ function validate_issued_qty(frm, cdt, cdn) {
 
 			// account for other rows in this same document against the same fabric item
 			(frm.doc.fabric_issue_entry_item || []).forEach((d) => {
-				if (d.name !== row.name && d.fabric_item === row.fabric_item) {
+				if ( d.fabric_item === row.fabric_item && d.color === row.color) {
 					available_qty -= flt(d.qty);
 				}
 			});
