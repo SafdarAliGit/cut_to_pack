@@ -8,7 +8,6 @@ from frappe.utils import flt, cstr
 
 class FabricIssueEntry(Document):
 	def validate(self):
-		# self.calculate_dyed_fabric_qty()
 		self.validate_issued_qty()
 
 	def on_submit(self):

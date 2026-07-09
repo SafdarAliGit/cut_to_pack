@@ -7,7 +7,8 @@ frappe.ui.form.on("Fabric Issue Entry", {
 			return {
 				filters: {
 					"batch_qty": ["!=", 0],
-					"item": row.fabric_item
+					"item": row.fabric_item,
+					"custom_color": row.color,
 				}
 			};
 		});
@@ -43,18 +44,8 @@ frappe.ui.form.on("Fabric Issue Entry", {
 
 frappe.ui.form.on("Fabric Issue Entry Item", {
 	qty(frm, cdt, cdn) {
-		// calculate_dyed_fabric_qty(cdt, cdn);
 		validate_issued_qty(frm, cdt, cdn);
-	},
-	// fabric_item(frm, cdt, cdn) {
-	// 	validate_issued_qty(frm, cdt, cdn);
-	// },
-	// color(frm, cdt, cdn) {
-	// 	validate_issued_qty(frm, cdt, cdn);
-	// },
-	// dyeing_wastage_percentage(frm, cdt, cdn) {
-	// 	calculate_dyed_fabric_qty(cdt, cdn);
-	// }
+	}
 });
 
 function calculate_dyed_fabric_qty(cdt, cdn) {
