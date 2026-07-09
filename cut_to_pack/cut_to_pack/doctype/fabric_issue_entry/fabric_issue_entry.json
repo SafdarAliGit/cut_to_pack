@@ -126,8 +126,14 @@
  ],
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
- "links": [],
- "modified": "2026-07-09 16:47:36.806618",
+ "links": [
+  {
+   "custom": 1,
+   "link_doctype": "Stock Entry",
+   "link_fieldname": "custom_fabric_issue_entry"
+  }
+ ],
+ "modified": "2026-07-09 19:23:48.404817",
  "modified_by": "Administrator",
  "module": "Cut To Pack",
  "name": "Fabric Issue Entry",

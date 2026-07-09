@@ -12,6 +12,7 @@ class FabricIssueEntry(Document):
 
 	def on_submit(self):
 		self.update_purchase_order_issued_qty(1)
+		self.create_stock_entry_for_subcontractor()
 
 	def on_cancel(self):
 		self.update_purchase_order_issued_qty(-1)
@@ -54,6 +55,40 @@ class FabricIssueEntry(Document):
 			frappe.db.set_value(
 				"Purchase Order Item", po_item_name, "custom_issued_qty", current_issued_qty + (qty * multiplier)
 			)
+
+
+	def create_stock_entry_for_subcontractor(self):
+		if not self.source_warehouse or not self.supplier_warehouse:
+			frappe.throw(_("Source Warehouse and Supplier Warehouse are required to create a Stock Entry."))
+
+		se = frappe.new_doc("Stock Entry")
+		se.stock_entry_type = "Send to Subcontractor"
+		se.purpose = "Send to Subcontractor"
+		se.purchase_order = self.purchase_order_no
+		se.set_posting_time = 1
+		se.posting_date = self.date
+		se.custom_fabric_issue_entry = self.name
+
+		for item in self.fabric_issue_entry_item:
+			if not flt(item.qty):
+				continue
+
+			se_item = se.append("items", {})
+			se_item.item_code = item.fabric_item
+			se_item.qty = flt(item.qty)
+			se_item.s_warehouse = self.source_warehouse
+			se_item.t_warehouse = self.supplier_warehouse
+			se_item.batch_no = item.lot_no
+
+		if not se.items:
+			frappe.throw(_("No items with qty > 0 found to create Stock Entry."))
+
+		se.insert(ignore_permissions=True)
+		se.submit()
+
+		frappe.msgprint(_("Stock Entry {0} created and submitted for subcontractor.").format(
+			frappe.utils.get_link_to_form("Stock Entry", se.name)
+		))
 
 
 def get_matching_po_item(purchase_order, fabric_item, color=None):
