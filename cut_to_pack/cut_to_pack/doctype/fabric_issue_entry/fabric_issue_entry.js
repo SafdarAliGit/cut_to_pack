@@ -1,16 +1,15 @@
 // Copyright (c) 2026, Safdar Ali and contributors
 // For license information, please see license.txt
-
 frappe.ui.form.on("Fabric Issue Entry", {
 	refresh(frm) {
 		frm.set_query("lot_no", "fabric_issue_entry_item", function(doc, cdt, cdn) {
-		let row = locals[cdt][cdn];
-		return {
-			filters: {
-				"batch_qty": ["!=", 0],
-				"item": row.fabric_item
-			}
-		};
+			let row = locals[cdt][cdn];
+			return {
+				filters: {
+					"batch_qty": ["!=", 0],
+					"item": row.fabric_item
+				}
+			};
 		});
 	},
 	onload(frm) {
@@ -23,7 +22,6 @@ frappe.ui.form.on("Fabric Issue Entry", {
 				callback(r) {
 					if (r.exc || !r.message) return;
 					const data = r.message;
-
 					frm.set_value("date", data.date);
 					frm.set_value("supplier", data.supplier);
 					frm.set_value("supplier_warehouse", data.supplier_warehouse);
@@ -31,7 +29,6 @@ frappe.ui.form.on("Fabric Issue Entry", {
 					frm.set_value("customer", data.customer);
 					frm.set_value("article", data.article);
 					frm.set_value("style", data.style);
-
 					frm.clear_table("fabric_issue_entry_item");
 					(data.items || []).forEach((item) => {
 						const row = frm.add_child("fabric_issue_entry_item");
@@ -46,10 +43,13 @@ frappe.ui.form.on("Fabric Issue Entry", {
 
 frappe.ui.form.on("Fabric Issue Entry Item", {
 	qty(frm, cdt, cdn) {
-		calculate_dyed_fabric_qty(cdt, cdn);
+		// calculate_dyed_fabric_qty(cdt, cdn);
 		validate_issued_qty(frm, cdt, cdn);
 	},
 	fabric_item(frm, cdt, cdn) {
+		validate_issued_qty(frm, cdt, cdn);
+	},
+	color(frm, cdt, cdn) {
 		validate_issued_qty(frm, cdt, cdn);
 	},
 	dyeing_wastage_percentage(frm, cdt, cdn) {
@@ -78,12 +78,18 @@ function validate_issued_qty(frm, cdt, cdn) {
 		callback(r) {
 			let available_qty = flt(r.message);
 
-			// account for other rows in this same document against the same fabric item
+			// account for OTHER rows in this same document against the same
+			// fabric item + color — exclude the row being validated itself
 			(frm.doc.fabric_issue_entry_item || []).forEach((d) => {
-				if ( d.fabric_item === row.fabric_item && d.color === row.color) {
+				if (
+					d.name !== cdn &&
+					d.fabric_item === row.fabric_item &&
+					d.color === row.color
+				) {
 					available_qty -= flt(d.qty);
 				}
 			});
+
 			available_qty = Math.max(available_qty, 0);
 
 			if (flt(row.qty) > available_qty) {
