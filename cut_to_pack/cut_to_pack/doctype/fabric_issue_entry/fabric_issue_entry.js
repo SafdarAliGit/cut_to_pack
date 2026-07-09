@@ -2,6 +2,17 @@
 // For license information, please see license.txt
 
 frappe.ui.form.on("Fabric Issue Entry", {
+	refresh(frm) {
+		frm.set_query("lot_no", "fabric_issue_entry_item", function(doc, cdt, cdn) {
+		let row = locals[cdt][cdn];
+		return {
+			filters: {
+				"batch_qty": ["!=", 0],
+				"item": row.fabric_item
+			}
+		};
+		});
+	},
 	onload(frm) {
 		if (frm.is_new() && frm.doc.purchase_order_no) {
 			frappe.call({

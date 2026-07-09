@@ -24,6 +24,11 @@ def create_batches_for_greige_lot(doc, method):
             "item": row.custom_fabric_item,
             "reference_doctype": "Purchase Receipt",
             "reference_name": doc.name,
+            "custom_dia": row.custom_dia,
+            "custom_gauge": row.custom_gauge,
+            "custom_gsm": row.custom_gsm,
+            "custom_color": row.custom_color,
+            "custom_finish_width": row.custom_finish_width,
         })
         batch.insert(ignore_permissions=True)
 
