@@ -57,8 +57,7 @@
    "fieldname": "supplier_warehouse",
    "fieldtype": "Link",
    "label": "Supplier Warehouse",
-   "options": "Warehouse",
-   "read_only": 1
+   "options": "Warehouse"
   },
   {
    "fieldname": "column_break_fie2",
@@ -133,7 +132,7 @@
    "link_fieldname": "custom_fabric_issue_entry"
   }
  ],
- "modified": "2026-07-09 19:23:48.404817",
+ "modified": "2026-07-09 19:28:00.993415",
  "modified_by": "Administrator",
  "module": "Cut To Pack",
  "name": "Fabric Issue Entry",
