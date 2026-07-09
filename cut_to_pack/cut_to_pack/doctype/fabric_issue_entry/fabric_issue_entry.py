@@ -1,10 +1,9 @@
 # Copyright (c) 2026, Safdar Ali and contributors
 # For license information, please see license.txt
-
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import flt
+from frappe.utils import flt, cstr
 
 
 class FabricIssueEntry(Document):
@@ -26,9 +25,8 @@ class FabricIssueEntry(Document):
 		# accumulate per Purchase Order Item so multiple rows against the same
 		# fabric item in this document can't collectively over-issue it
 		issued_in_doc = {}
-
 		for item in self.fabric_issue_entry_item:
-			po_item = get_matching_po_item(self.purchase_order_no, item.fabric_item)
+			po_item = get_matching_po_item(self.purchase_order_no, item.fabric_item, item.color)
 			if not po_item:
 				continue
 
@@ -59,17 +57,37 @@ class FabricIssueEntry(Document):
 			)
 
 
-def get_matching_po_item(purchase_order, fabric_item, color):
-	"""Find the Purchase Order Item row matching a Fabric Issue Entry Item's fabric_item."""
+def get_matching_po_item(purchase_order, fabric_item, color=None):
+	"""Find the Purchase Order Item row matching a Fabric Issue Entry Item's fabric_item + color.
+
+	Treats None/empty color as equivalent so rows with an unset custom_color
+	still match instead of silently returning nothing.
+	"""
 	if not purchase_order or not fabric_item:
 		return None
 
-	return frappe.db.get_value(
+	po_items = frappe.get_all(
 		"Purchase Order Item",
-		{"parent": purchase_order, "custom_fabric_item": fabric_item, "custom_color": color},
-		["name", "qty", "custom_issued_qty"],
-		as_dict=True,
+		filters={"parent": purchase_order, "custom_fabric_item": fabric_item},
+		fields=["name", "qty", "custom_issued_qty", "custom_color"],
 	)
+
+	if not po_items:
+		return None
+
+	target_color = cstr(color).strip()
+
+	for row in po_items:
+		if cstr(row.custom_color).strip() == target_color:
+			return row
+
+	# fallback: if there's exactly one PO row for this fabric_item, use it
+	# even if the color values don't line up cleanly (avoids false negatives
+	# from None vs "" mismatches when color isn't actually being varied)
+	if len(po_items) == 1:
+		return po_items[0]
+
+	return None
 
 
 @frappe.whitelist()
@@ -96,7 +114,6 @@ def get_details_from_purchase_order(purchase_order):
 	items = []
 	for row in po.items:
 		qty = flt(row.qty - row.custom_issued_qty)
-		
 		dyed_fabric = ""
 		try:
 			dyed_fabric = frappe.db.get_value("Item", row.custom_fabric_item, "custom_dyed_fabric") or ""
