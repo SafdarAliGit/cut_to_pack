@@ -46,12 +46,12 @@ frappe.ui.form.on("Fabric Issue Entry Item", {
 		// calculate_dyed_fabric_qty(cdt, cdn);
 		validate_issued_qty(frm, cdt, cdn);
 	},
-	fabric_item(frm, cdt, cdn) {
-		validate_issued_qty(frm, cdt, cdn);
-	},
-	color(frm, cdt, cdn) {
-		validate_issued_qty(frm, cdt, cdn);
-	},
+	// fabric_item(frm, cdt, cdn) {
+	// 	validate_issued_qty(frm, cdt, cdn);
+	// },
+	// color(frm, cdt, cdn) {
+	// 	validate_issued_qty(frm, cdt, cdn);
+	// },
 	dyeing_wastage_percentage(frm, cdt, cdn) {
 		calculate_dyed_fabric_qty(cdt, cdn);
 	}
