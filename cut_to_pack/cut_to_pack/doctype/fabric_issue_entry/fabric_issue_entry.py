@@ -62,9 +62,9 @@ class FabricIssueEntry(Document):
 			frappe.throw(_("Source Warehouse and Supplier Warehouse are required to create a Stock Entry."))
 
 		se = frappe.new_doc("Stock Entry")
-		se.stock_entry_type = "Send to Subcontractor"
-		se.purpose = "Send to Subcontractor"
-		se.purchase_order = self.purchase_order_no
+		se.stock_entry_type = "Material Transfer"
+		se.purpose = "Material Transfer"
+		# se.purchase_order = self.purchase_order_no
 		se.set_posting_time = 1
 		se.posting_date = self.date
 		se.custom_fabric_issue_entry = self.name
