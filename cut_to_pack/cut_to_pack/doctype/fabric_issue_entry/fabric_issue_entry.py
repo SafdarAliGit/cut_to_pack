@@ -79,6 +79,7 @@ class FabricIssueEntry(Document):
 			se_item.s_warehouse = self.source_warehouse
 			se_item.t_warehouse = self.supplier_warehouse
 			se_item.batch_no = item.lot_no
+			se_item.use_serial_batch_fields = 1
 
 		if not se.items:
 			frappe.throw(_("No items with qty > 0 found to create Stock Entry."))
