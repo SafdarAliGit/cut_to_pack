@@ -9,7 +9,7 @@ from frappe.utils import flt
 
 class FabricIssueEntry(Document):
 	def validate(self):
-		self.calculate_dyed_fabric_qty()
+		# self.calculate_dyed_fabric_qty()
 		self.validate_issued_qty()
 
 	def on_submit(self):
@@ -108,9 +108,7 @@ def get_details_from_purchase_order(purchase_order):
 			"color": row.custom_color,
 			"service_item": row.item_code,
 			"dyed_fabric": dyed_fabric,
-			"qty": qty,	
-			"dyeing_wastage_percentage": 0,
-			"dyed_fabric_qty": 0
+			"qty": qty
 		})
 
 	return {

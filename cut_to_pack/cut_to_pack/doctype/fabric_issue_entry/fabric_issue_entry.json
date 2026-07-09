@@ -2,7 +2,7 @@
  "actions": [],
  "allow_rename": 1,
  "autoname": "format:FIE-{date}-{#####}",
- "creation": "2026-07-04 00:00:00.000000",
+ "creation": "2026-07-04 00:00:00",
  "default_view": "List",
  "doctype": "DocType",
  "editable_grid": 1,
@@ -10,6 +10,7 @@
  "field_order": [
   "date",
   "purchase_order_no",
+  "source_warehouse",
   "column_break_fie1",
   "supplier",
   "supplier_warehouse",
@@ -28,12 +29,14 @@
    "default": "Today",
    "fieldname": "date",
    "fieldtype": "Date",
+   "in_list_view": 1,
    "label": "Date",
    "reqd": 1
   },
   {
    "fieldname": "purchase_order_no",
    "fieldtype": "Link",
+   "in_list_view": 1,
    "label": "Purchase Order No",
    "options": "Purchase Order",
    "read_only": 1,
@@ -112,12 +115,19 @@
    "print_hide": 1,
    "read_only": 1,
    "search_index": 1
+  },
+  {
+   "fieldname": "source_warehouse",
+   "fieldtype": "Link",
+   "label": "Source Warehouse",
+   "options": "Warehouse",
+   "reqd": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-07-04 00:00:00.000000",
+ "modified": "2026-07-09 16:47:36.806618",
  "modified_by": "Administrator",
  "module": "Cut To Pack",
  "name": "Fabric Issue Entry",
