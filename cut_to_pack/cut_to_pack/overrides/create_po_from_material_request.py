@@ -93,6 +93,7 @@ def create_po_from_material_request(material_request):
 		po.custom_style = mr_doc.custom_style
 		po.custom_product = mr_doc.custom_product
 		po.custom_request_for = mr_doc.custom_request_for
+		dyed_fabric = ""
 
 		for item_row in items:
 			if mr_doc.custom_request_for == "Dyeing Services":
