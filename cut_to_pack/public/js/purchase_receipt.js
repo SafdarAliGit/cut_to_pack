@@ -38,5 +38,38 @@ frappe.ui.form.on("Purchase Receipt", {
                 );
             });
         }
+
+        if (frm.doc.docstatus === 1 && frm.doc.custom_request_for === "Dyeing Services") {
+            frm.add_custom_button(__("Dyeing Entries"), () => {
+                frappe.confirm(
+                    __("This will create Stock Entries (Manufacture) for all dyed fabric rows. Continue?"),
+                    () => {
+                        frappe.call({
+                            method: "cut_to_pack.cut_to_pack.overrides.trigger_dyeing_stock_entries.trigger_dyeing_stock_entries",
+                            args: {
+                                purchase_receipt: frm.doc.name
+                            },
+                            freeze: true,
+                            freeze_message: __("Creating Stock Entries..."),
+                            callback: (r) => {
+                                if (!r.exc) {
+                                    const { created } = r.message || {};
+                                    if (created && created.length) {
+                                        frappe.show_alert({
+                                            message: __("Created {0} Stock Entr{1}: {2}", [
+                                                created.length,
+                                                created.length === 1 ? "y" : "ies",
+                                                created.join(", ")
+                                            ]),
+                                            indicator: "green"
+                                        });
+                                    }
+                                }
+                            }
+                        });
+                    }
+                );
+            });
+        }
     }
 });

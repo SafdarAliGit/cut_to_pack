@@ -95,6 +95,8 @@ def create_po_from_material_request(material_request):
 		po.custom_request_for = mr_doc.custom_request_for
 
 		for item_row in items:
+			if mr_doc.custom_request_for == "Dyeing Services":
+				dyed_fabric = frappe.db.get_value("Item", item_row.custom_fabric_item, "custom_dyed_fabric") or ""
 			po_item = po.append("items", {})
 			po_item.item_code          = item_row.item_code
 			po_item.item_name          = item_row.item_name
@@ -116,6 +118,7 @@ def create_po_from_material_request(material_request):
 			po_item.custom_excess_percentage = get_excess_percentage(item_row.item_code)
 			po_item.custom_fabric_item  = item_row.custom_fabric_item
 			po_item.custom_part          = item_row.custom_part
+			po_item.custom_dyed_fabric     = dyed_fabric
 
 
 		if mr_doc.custom_request_for == "Knitting Services":
