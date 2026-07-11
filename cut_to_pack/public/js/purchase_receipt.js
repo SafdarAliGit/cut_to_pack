@@ -83,3 +83,24 @@ frappe.ui.form.on("Purchase Receipt", {
         }
     }
 });
+
+frappe.ui.form.on("Purchase Receipt Item", {
+    custom_dyeing_wastage_(frm, cdt, cdn) {
+        let row = locals[cdt][cdn];
+        if (row.custom_dyeing_wastage_>0) {
+            var custom_dyeing_wastage_qty = flt(row.custom_dyeing_wastage_/100 * row.qty, 2);
+            frappe.model.set_value(cdt, cdn, "custom_dyeing_wastage_qty", custom_dyeing_wastage_qty);
+        }else{
+            frappe.model.set_value(cdt, cdn, "custom_dyeing_wastage_qty", 0);
+        }
+    },
+    qty: function(frm, cdt, cdn) {
+        let row = locals[cdt][cdn];
+        if (row.custom_dyeing_wastage_>0) {
+            var custom_dyeing_wastage_qty = flt(row.custom_dyeing_wastage_/100 * row.qty, 2);
+            frappe.model.set_value(cdt, cdn, "custom_dyeing_wastage_qty", custom_dyeing_wastage_qty);
+        }else{
+            frappe.model.set_value(cdt, cdn, "custom_dyeing_wastage_qty", 0);
+        }
+    }
+}); 
