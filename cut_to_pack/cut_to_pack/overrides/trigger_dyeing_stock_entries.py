@@ -58,7 +58,6 @@ def trigger_dyeing_stock_entries(purchase_receipt):
             label
             for field, label in (
                 ("custom_fabric_item", "Fabric Item"),
-                ("custom_dyed_fabric", "Dyed Fabric"),
                 ("custom_lot_no", "Lot No"),
                 ("qty", "Qty"),
             )
@@ -106,7 +105,7 @@ def create_dyeing_stock_entry(pr, row):
 
     # --- Dyed fabric produced ---
     se.append("items", {
-        "item_code": row.custom_dyed_fabric,
+        "item_code": row.custom_fabric_item,
         "is_finished_item": 1,
         "qty": flt(row.qty),
         "batch_no": row.custom_lot_no,

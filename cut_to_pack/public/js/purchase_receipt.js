@@ -1,5 +1,15 @@
 frappe.ui.form.on("Purchase Receipt", {
     refresh(frm) {
+        frm.set_query("custom_lot_no", "items", function(doc, cdt, cdn) {
+			let row = locals[cdt][cdn];
+			return {
+				filters: {
+					"batch_qty": ["!=", 0],
+					"item": row.custom_fabric_item
+				}
+			};
+		})
+
         if (frm.doc.docstatus === 1 && frm.doc.custom_request_for === "Knitting Services") {
             frm.add_custom_button(__("Knitting Entries"), () => {
                 frappe.confirm(
