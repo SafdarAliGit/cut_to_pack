@@ -4,7 +4,7 @@ from frappe.utils import flt
 
 
 @frappe.whitelist()
-def trigger_manufacture_stock_entries(purchase_receipt):
+def trigger_knitting_stock_entries(purchase_receipt):
     """
     Whitelisted entry point - call from a button on Purchase Receipt.
     Creates one Stock Entry (Manufacture) per finished item row in `items`,
@@ -103,7 +103,7 @@ def create_manufacture_stock_entries(pr, fg_row, raw_materials, rm_warehouse):
             "qty": flt(rm.yarn_consumption_qty) * 2.2046,
             "s_warehouse": rm_warehouse,
             "is_finished_item": 0,
-            "allow_zero_valuation_rate": 1,
+            # "allow_zero_valuation_rate": 1,
             "use_serial_batch_fields": 1,
         })
 
@@ -121,7 +121,7 @@ def create_manufacture_stock_entries(pr, fg_row, raw_materials, rm_warehouse):
     # --- Additional cost from PR item amount ---
     if flt(fg_row.amount):
         se.append("additional_costs", {
-            "expense_account": get_default_expense_account(pr.company),
+            "expense_account": get_default_expense_account(),
             "description": f"PR {pr.name} row {fg_row.idx} ({fg_row.custom_part or ''})",
             "amount": flt(fg_row.amount),
         })
@@ -129,13 +129,12 @@ def create_manufacture_stock_entries(pr, fg_row, raw_materials, rm_warehouse):
     return se
 
 
-def get_default_expense_account(company):
+def get_default_expense_account():
     # DEFAULT: uses Company's Default Expense Account.
     # Change this if additional costs should post to a fixed/different account.
-    account = frappe.db.get_value("Company", company, "default_expense_account")
-    if not account:
+    account = frappe.get_single("Cut To Pack Settings")
+    if not account.knitting_payable:
         frappe.throw(
-            _("Set a Default Expense Account for company {0} "
-              "to auto-create Manufacture Stock Entries.").format(company)
+            _("Set a Default Knitting Payable Account in Cut To Pack Settings")
         )
-    return account
+    return account.knitting_payable

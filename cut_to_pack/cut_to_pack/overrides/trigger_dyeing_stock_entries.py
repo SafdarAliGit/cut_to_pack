@@ -114,4 +114,24 @@ def create_dyeing_stock_entry(pr, row):
     })
     se.fg_completed_qty = flt(row.qty)
 
+    # --- Additional cost from PR item amount ---
+    if flt(row.amount):
+        se.append("additional_costs", {
+            "expense_account": get_default_expense_account(),
+            "description": f"PR {pr.name} row {row.idx} ({row.custom_part or ''})",
+            "amount": flt(row.amount),
+        })
+
+
     return se
+
+
+def get_default_expense_account():
+    # DEFAULT: uses Company's Default Expense Account.
+    # Change this if additional costs should post to a fixed/different account.
+    account = frappe.get_single("Cut To Pack Settings")
+    if not account.dyeing_payable:
+        frappe.throw(
+            _("Set a Default Dyeing Payable Account in Cut To Pack Settings")
+        )
+    return account.dyeing_payable

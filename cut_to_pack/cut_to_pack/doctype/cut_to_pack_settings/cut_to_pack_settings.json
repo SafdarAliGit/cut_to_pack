@@ -8,7 +8,10 @@
  "engine": "InnoDB",
  "field_order": [
   "knitting_deduction_percentage",
-  "dyeing_deduction_percentage"
+  "dyeing_deduction_percentage",
+  "column_break_latzp",
+  "knitting_payable",
+  "dyeing_payable"
  ],
  "fields": [
   {
@@ -22,12 +25,28 @@
    "fieldname": "dyeing_deduction_percentage",
    "fieldtype": "Percent",
    "label": "Dyeing Deduction Percentage"
+  },
+  {
+   "fieldname": "column_break_latzp",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "knitting_payable",
+   "fieldtype": "Link",
+   "label": "Knitting Payable",
+   "options": "Account"
+  },
+  {
+   "fieldname": "dyeing_payable",
+   "fieldtype": "Link",
+   "label": "Dyeing Payable",
+   "options": "Account"
   }
  ],
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-05-16 14:55:08.456202",
+ "modified": "2026-07-15 18:41:30.519296",
  "modified_by": "Administrator",
  "module": "Cut To Pack",
  "name": "Cut To Pack Settings",
