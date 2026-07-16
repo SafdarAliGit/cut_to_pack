@@ -143,7 +143,7 @@ def _sync_sku_items(doc):
                 "doctype"     : "Item",
                 "item_code"   : new_item_code,
                 "item_name"   : new_item_code,
-                "item_group"  : doc.item_group,
+                "item_group"  : "SKU Items",
                 "stock_uom"   : doc.default_uom or parent_item.stock_uom or "Nos",
                 "is_stock_item": doc.maintain_stock,
                 "has_batch_no": doc.has_batch_no,
