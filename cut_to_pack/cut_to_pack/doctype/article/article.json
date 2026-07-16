@@ -55,7 +55,7 @@
    "fieldtype": "Column Break"
   },
   {
-   "default": "Products",
+   "default": "SKU Items",
    "fieldname": "item_group",
    "fieldtype": "Link",
    "label": "Item Group",
@@ -146,7 +146,7 @@
    "link_fieldname": "item_code"
   }
  ],
- "modified": "2026-06-24 18:06:09.048765",
+ "modified": "2026-07-16 15:17:58.772269",
  "modified_by": "Administrator",
  "module": "Cut To Pack",
  "name": "Article",
