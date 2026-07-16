@@ -49,22 +49,35 @@ class CuttingSlip(Document):
     def on_cancel(self):
         stock_entries = get_doctypes_by_field('Stock Entry', 'custom_cutting_slip', self.name)
 
-        if stock_entries:
-            for se_data in stock_entries:
-                se = frappe.get_doc('Stock Entry', se_data.name)
-                if se.docstatus != 2:  # Ensure the document is not already cancelled
-                    se.cancel()
-                    frappe.db.commit()
-                else:
-                    frappe.throw(f"Stock Entry {se.name} is already cancelled.")
+        for se_data in stock_entries:
+            # fresh read from DB, not a stale object
+            docstatus = frappe.db.get_value('Stock Entry', se_data.name, 'docstatus')
 
-                # Generate new name for amendment if required
-                if se.amended_from:
-                    new_name = f"{se.name.split('-')[0]}-{int(se.name.split('-')[-1]) + 1}"
-                else:
-                    new_name = f"{se.name}-1"
+            if docstatus != 1:
+                continue  # already cancelled or draft — nothing to do, skip silently
 
-                make_autoname(new_name, 'Stock Entry')
+            frappe.get_doc('Stock Entry', se_data.name).cancel()
+
+    # no frappe.db.commit() — let the request's transaction commit atomically
+    # def on_cancel(self):
+    #     stock_entries = get_doctypes_by_field('Stock Entry', 'custom_cutting_slip', self.name)
+
+    #     if stock_entries:
+    #         for se_data in stock_entries:
+    #             se = frappe.get_doc('Stock Entry', se_data.name)
+    #             if se.docstatus != 2:  # Ensure the document is not already cancelled
+    #                 se.cancel()
+    #                 frappe.db.commit()
+    #             else:
+    #                 frappe.throw(f"Stock Entry {se.name} is already cancelled.")
+
+    #             # Generate new name for amendment if required
+    #             if se.amended_from:
+    #                 new_name = f"{se.name.split('-')[0]}-{int(se.name.split('-')[-1]) + 1}"
+    #             else:
+    #                 new_name = f"{se.name}-1"
+
+    #             make_autoname(new_name, 'Stock Entry')
 
 
 				
