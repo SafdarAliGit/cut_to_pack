@@ -47,25 +47,25 @@ class CuttingSlip(Document):
             )
 
 
-    def on_cancel(self):
-        stock_entries = get_doctypes_by_field('Stock Entry', 'custom_cutting_slip', self.name)
+    # def on_cancel(self):
+    #     stock_entries = get_doctypes_by_field('Stock Entry', 'custom_cutting_slip', self.name)
 
-        if stock_entries:
-            for se_data in stock_entries:
-                se = frappe.get_doc('Stock Entry', se_data.name)
-                if se.docstatus == 1:  # Ensure the document is not already cancelled
-                    se.cancel()
-                    frappe.db.commit()
-                else:
-                    frappe.throw(f"Stock Entry {se.name} is already cancelled.")
+    #     if stock_entries:
+    #         for se_data in stock_entries:
+    #             se = frappe.get_doc('Stock Entry', se_data.name)
+    #             if se.docstatus == 1:  # Ensure the document is not already cancelled
+    #                 se.cancel()
+    #                 frappe.db.commit()
+    #             else:
+    #                 frappe.throw(f"Stock Entry {se.name} is already cancelled.")
 
-                # Generate new name for amendment if required
-                if se.amended_from:
-                    new_name = f"{se.name.split('-')[0]}-{int(se.name.split('-')[-1]) + 1}"
-                else:
-                    new_name = f"{se.name}-1"
+    #             # Generate new name for amendment if required
+    #             if se.amended_from:
+    #                 new_name = f"{se.name.split('-')[0]}-{int(se.name.split('-')[-1]) + 1}"
+    #             else:
+    #                 new_name = f"{se.name}-1"
 
-                make_autoname(new_name, 'Stock Entry')
+    #             make_autoname(new_name, 'Stock Entry')
 
 
 				
