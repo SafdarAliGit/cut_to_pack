@@ -5,7 +5,8 @@ frappe.ui.form.on("Purchase Receipt", {
 			return {
 				filters: {
 					"batch_qty": ["!=", 0],
-					"item": row.custom_fabric_item
+					"item": row.custom_fabric_item,
+                    "custom_color": row.custom_color
 				}
 			};
 		})
@@ -102,5 +103,6 @@ frappe.ui.form.on("Purchase Receipt Item", {
         }else{
             frappe.model.set_value(cdt, cdn, "custom_dyeing_wastage_qty", 0);
         }
-    }
+    },
+
 }); 
