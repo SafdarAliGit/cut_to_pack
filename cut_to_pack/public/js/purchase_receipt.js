@@ -1,6 +1,6 @@
 frappe.ui.form.on("Purchase Receipt", {
     refresh(frm) {
-        frm.set_query("custom_lot_no", "items", function(doc, cdt, cdn) {
+        frm.set_query("custom_lot_no", "items", function(frm, cdt, cdn) {
 			let row = locals[cdt][cdn];
 			return {
 				filters: {
@@ -10,6 +10,20 @@ frappe.ui.form.on("Purchase Receipt", {
 				}
 			};
 		})
+
+        // if(frm.doc.custom_request_for === "Dyeing Services") {
+        //         frm.set_query("custom_greige_lot_no", "items", function(frm, cdt, cdn) {
+        //         let row = locals[cdt][cdn];
+        //         return {
+        //             query: "cut_to_pack.cut_to_pack.utils.custom_greige_lot_no_filter",
+        //             filters: {
+        //                 item: row.custom_fabric_item,
+        //                 custom_color: row.custom_color,
+        //                 warehouse: frm.doc.custom_supplier_warehouse
+        //             }
+        //         };
+        //     });
+        // } 
 
         if (frm.doc.docstatus === 1 && frm.doc.custom_request_for === "Knitting Services") {
             frm.add_custom_button(__("Knitting Entries"), () => {
@@ -103,6 +117,5 @@ frappe.ui.form.on("Purchase Receipt Item", {
         }else{
             frappe.model.set_value(cdt, cdn, "custom_dyeing_wastage_qty", 0);
         }
-    },
-
+    }
 }); 
