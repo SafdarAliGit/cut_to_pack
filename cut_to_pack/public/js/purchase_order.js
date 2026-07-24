@@ -7,6 +7,14 @@ frappe.ui.form.on("Purchase Order", {
                 });
             });
         }
+
+        if (frm.doc.custom_request_for === "Yarn Dyeing") {
+            frm.add_custom_button(__("Yarn Issue Entry"), () => {
+                frappe.new_doc("Yarn Issue Entry", {
+                    purchase_order_no: frm.doc.name
+                });
+            });
+        }
             
         // for Fabric Material Request
         if (

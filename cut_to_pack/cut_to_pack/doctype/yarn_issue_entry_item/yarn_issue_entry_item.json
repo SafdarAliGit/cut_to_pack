@@ -1,0 +1,126 @@
+{
+ "actions": [],
+ "creation": "2026-07-24 20:29:43.315233",
+ "default_view": "List",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "fabric_item",
+  "lot_no",
+  "color",
+  "column_break_fie1",
+  "service_item",
+  "dyed_fabric",
+  "gauge",
+  "column_break_lwwmq",
+  "dia",
+  "finish_width",
+  "gsm",
+  "section_break_fie1",
+  "qty",
+  "batch_qty"
+ ],
+ "fields": [
+  {
+   "fieldname": "fabric_item",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Fabric Item",
+   "options": "Item",
+   "reqd": 1
+  },
+  {
+   "fieldname": "lot_no",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Lot No",
+   "options": "Batch"
+  },
+  {
+   "fetch_from": "lot_no.custom_color",
+   "fieldname": "color",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Color",
+   "options": "Color"
+  },
+  {
+   "fieldname": "column_break_fie1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "service_item",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Service Item",
+   "options": "Item"
+  },
+  {
+   "fieldname": "dyed_fabric",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Dyed Fabric",
+   "options": "Item"
+  },
+  {
+   "fetch_from": "lot_no.custom_gauge",
+   "fieldname": "gauge",
+   "fieldtype": "Float",
+   "label": "Gauge"
+  },
+  {
+   "fieldname": "column_break_lwwmq",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fetch_from": "lot_no.custom_dia",
+   "fieldname": "dia",
+   "fieldtype": "Float",
+   "label": "Dia"
+  },
+  {
+   "fetch_from": "lot_no.custom_finish_width",
+   "fieldname": "finish_width",
+   "fieldtype": "Float",
+   "label": "Finish Width"
+  },
+  {
+   "fetch_from": "lot_no.custom_gsm",
+   "fieldname": "gsm",
+   "fieldtype": "Float",
+   "label": "GSM"
+  },
+  {
+   "fieldname": "section_break_fie1",
+   "fieldtype": "Section Break"
+  },
+  {
+   "columns": 2,
+   "fieldname": "qty",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Qty",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "lot_no.batch_qty",
+   "fieldname": "batch_qty",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Batch Qty"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-07-24 20:29:43.315233",
+ "modified_by": "Administrator",
+ "module": "Cut To Pack",
+ "name": "Yarn Issue Entry Item",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
