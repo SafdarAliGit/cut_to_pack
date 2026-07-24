@@ -7,6 +7,22 @@ frappe.ui.form.on("Purchase Order", {
                 });
             });
         }
+            
+        // for Fabric Material Request
+        if (
+            frm.doc.docstatus === 0 &&
+            frm.doc.supplier
+        ) {
+
+            frm.add_custom_button(
+                __("Fabric Material Request"),
+                () => {
+                    erpnext.buying.fabric_material_request.make(frm);
+                },
+                __("Get Items From")
+            );
+
+        }
     }
 })
 
@@ -36,3 +52,80 @@ frappe.ui.form.on("Purchase Order Item", {
        
     }
 });
+
+// for Fabric Material Request
+
+erpnext.buying.fabric_material_request = {
+
+    make: function (frm) {
+
+        new frappe.ui.form.MultiSelectDialog({
+
+            doctype: "Material Request",
+
+            target: frm,
+
+            setters: {
+                company: frm.doc.company,
+                schedule_date: undefined,
+            },
+
+            add_filters_group: 1,
+
+            date_field: "transaction_date",
+
+            get_query() {
+
+                return {
+
+                    filters: {
+                        docstatus: 1,
+                        material_request_type: "Purchase",
+                        status: ["!=", "Stopped"],
+                        per_ordered: ["<", 100],
+                        custom_request_for: "Fabric",
+                    }
+
+                };
+            },
+
+            action(selections) {
+
+                if (!selections.length)
+                    return;
+
+                frappe.call({
+
+                    method:
+                        "cut_to_pack.cut_to_pack.overrides.get_fabric_item_from_material_request.get_fabric_item_from_material_request",
+
+                    args: {
+                        source_names: selections,
+                        target_doc: frm.doc
+                    },
+
+                    freeze: true,
+
+                    callback(r) {
+
+                        if (!r.exc) {
+
+                            frm.clear_table("items");
+
+                            $.each(r.message.items || [], function(i, d) {
+                                frm.add_child("items", d);
+                            });
+
+                            frm.refresh_field("items");
+                        }
+                    }
+
+                });
+
+            }
+
+        });
+
+    }
+
+};
