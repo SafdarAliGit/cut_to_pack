@@ -15,7 +15,7 @@ frappe.ui.form.on("Purchase Order", {
         ) {
 
             frm.add_custom_button(
-                __("Fabric Material Request"),
+                __("Yarn Dyeing Material Request"),
                 () => {
                     erpnext.buying.fabric_material_request.make(frm);
                 },
@@ -83,7 +83,7 @@ erpnext.buying.fabric_material_request = {
                         material_request_type: "Purchase",
                         status: ["!=", "Stopped"],
                         per_ordered: ["<", 100],
-                        custom_request_for: "Fabric",
+                        custom_request_for: "Yarn Dyeing",
                     }
 
                 };
