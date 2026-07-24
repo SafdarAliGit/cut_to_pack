@@ -45,6 +45,9 @@ refresh(frm) {
         create_material_request_for_dyeing_service(frm);
     }, __('Material Request'));
 
+    frm.add_custom_button(__('Yarn Dyeing'), function() {
+        create_material_request_for_yarn_dyeing(frm);
+    }, __('Material Request'));
     // Style the group button itself
     // frm.page.btn_primary.hide(); // optional: hide if not needed
     setTimeout(() => {
@@ -186,6 +189,40 @@ function create_material_request_for_fabric(frm){
             dialog.show();
 }
 
+
+function create_material_request_for_yarn_dyeing(frm){
+    let dialog = new frappe.ui.Dialog({
+                title: __('Create Yarn Dyeing Material Request'),
+                fields: [
+                    {
+                        fieldtype: "Date",
+                        fieldname: "schedule_date",
+                        label: __("Required By Date"),
+                        reqd: 1,
+                        default: frappe.datetime.add_days(frappe.datetime.nowdate(), 7)
+                    }
+                ],
+                primary_action_label: __("Create"),
+                primary_action(values) {
+                    dialog.hide();
+                    frappe.call({
+                        method: "cut_to_pack.cut_to_pack.overrides.create_material_request_for_yarn_dyeing.create_material_request_for_yarn_dyeing",
+                        args: {
+                            sales_order    : frm.doc.name,
+                            schedule_date  : values.schedule_date
+                        },
+                        freeze: true,
+                        freeze_message: __("Creating Material Request..."),
+                        callback(r) {
+                            if (r.message) {
+                                frappe.set_route("Form", r.message.doctype, r.message.name);
+                            }
+                        }
+                    });
+                }
+            });
+            dialog.show();
+}
 // ============================================================
 // Frappe Client Script — Sales Order
 // DocType: Sales Order
