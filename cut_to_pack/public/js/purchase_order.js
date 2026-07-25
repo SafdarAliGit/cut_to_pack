@@ -26,8 +26,8 @@ frappe.ui.form.on("Purchase Order", {
                 __("Yarn Dyeing Material Request"),
                 () => {
                     erpnext.buying.fabric_material_request.make(frm);
-                },
-                __("Get Items From")
+                }
+                
             );
 
         }
@@ -67,7 +67,7 @@ erpnext.buying.fabric_material_request = {
 
     make: function (frm) {
 
-        new frappe.ui.form.MultiSelectDialog({
+        let d = new frappe.ui.form.MultiSelectDialog({
 
             doctype: "Material Request",
 
@@ -83,9 +83,7 @@ erpnext.buying.fabric_material_request = {
             date_field: "transaction_date",
 
             get_query() {
-
                 return {
-
                     filters: {
                         docstatus: 1,
                         material_request_type: "Purchase",
@@ -93,45 +91,40 @@ erpnext.buying.fabric_material_request = {
                         per_ordered: ["<", 100],
                         custom_request_for: "Yarn Dyeing",
                     }
-
                 };
             },
 
             action(selections) {
 
-                if (!selections.length)
+                if (!selections.length) {
                     return;
+                }
+
+                // Hide the dialog
+                d.dialog.hide();
 
                 frappe.call({
-
-                    method:
-                        "cut_to_pack.cut_to_pack.overrides.get_fabric_item_from_material_request.get_fabric_item_from_material_request",
-
+                    method: "cut_to_pack.cut_to_pack.overrides.get_fabric_item_from_material_request.get_fabric_item_from_material_request",
                     args: {
                         source_names: selections,
                         target_doc: frm.doc
                     },
-
                     freeze: true,
-
-                    callback(r) {
+                    callback: function (r) {
 
                         if (!r.exc) {
 
                             frm.clear_table("items");
 
-                            $.each(r.message.items || [], function(i, d) {
-                                frm.add_child("items", d);
+                            (r.message.items || []).forEach(function(row) {
+                                frm.add_child("items", row);
                             });
 
                             frm.refresh_field("items");
                         }
                     }
-
                 });
-
             }
-
         });
 
     }

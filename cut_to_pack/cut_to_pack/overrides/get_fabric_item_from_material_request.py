@@ -26,5 +26,7 @@ def get_fabric_item_from_material_request(source_names, target_doc=None):
             frappe.throw(f"{mr} is not a Yarn Dyeing Material Request.")
 
         po = make_purchase_order(mr, target_doc=po)
-
+        
+        po.custom_request_for = doc.custom_request_for
+        
     return po

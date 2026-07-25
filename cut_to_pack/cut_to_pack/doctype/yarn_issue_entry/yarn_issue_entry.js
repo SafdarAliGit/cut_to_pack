@@ -23,6 +23,7 @@ frappe.ui.form.on("Yarn Issue Entry", {
 				callback(r) {
 					if (r.exc || !r.message) return;
 					const data = r.message;
+					console.log(data);
 					frm.set_value("date", data.date);
 					frm.set_value("supplier", data.supplier);
 					frm.set_value("supplier_warehouse", data.supplier_warehouse);
@@ -30,10 +31,16 @@ frappe.ui.form.on("Yarn Issue Entry", {
 					frm.set_value("customer", data.customer);
 					frm.set_value("article", data.article);
 					frm.set_value("style", data.style);
+					
 					frm.clear_table("yarn_issue_entry_item");
 					(data.items || []).forEach((item) => {
 						const row = frm.add_child("yarn_issue_entry_item");
-						Object.assign(row, item);
+						row.fabric_item = item.service_item;
+						row.color = item.color;
+						row.service_item = "";
+						row.dyed_fabric = item.dyed_fabric;
+						row.qty = item.qty;
+
 					});
 					frm.refresh_field("yarn_issue_entry_item");
 				}

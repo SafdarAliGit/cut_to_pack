@@ -162,7 +162,7 @@ def get_details_from_purchase_order(purchase_order):
 			"dyed_fabric": dyed_fabric,
 			"qty": qty
 		})
-
+		
 	return {
 		"date": frappe.utils.today(),
 		"supplier": po.supplier,
