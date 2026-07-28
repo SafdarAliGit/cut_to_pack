@@ -10,6 +10,17 @@ frappe.ui.form.on("Purchase Receipt", {
 				}
 			};
 		})
+        frm.set_query("lot_no", "custom_raw_material_consumption", function(frm, cdt, cdn) {
+			let row = locals[cdt][cdn];
+			return {
+				filters: {
+					"batch_qty": ["!=", 0],
+					"item": row.yarn_item
+				}
+			};
+		})
+
+        
 
         // if(frm.doc.custom_request_for === "Dyeing Services") {
         //         frm.set_query("custom_greige_lot_no", "items", function(frm, cdt, cdn) {

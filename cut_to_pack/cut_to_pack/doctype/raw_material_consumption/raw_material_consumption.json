@@ -16,7 +16,8 @@
   "yarn_consumption_qty",
   "ratio",
   "fabric_qty",
-  "color"
+  "color",
+  "lot_no"
  ],
  "fields": [
   {
@@ -93,19 +94,27 @@
   {
    "fieldname": "fabric_qty",
    "fieldtype": "Float",
+   "in_list_view": 1,
    "label": "Fabric Qty"
   },
   {
    "fieldname": "color",
    "fieldtype": "Link",
+   "in_list_view": 1,
    "label": "Color",
    "options": "Color"
+  },
+  {
+   "fieldname": "lot_no",
+   "fieldtype": "Link",
+   "label": "Lot No",
+   "options": "Batch"
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-07-08 16:54:50.322401",
+ "modified": "2026-07-28 20:37:37.443897",
  "modified_by": "Administrator",
  "module": "Cut To Pack",
  "name": "Raw Material Consumption",
