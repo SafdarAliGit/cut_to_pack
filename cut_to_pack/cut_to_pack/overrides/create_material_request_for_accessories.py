@@ -139,8 +139,8 @@ def create_material_request_for_accessories(sales_order, schedule_date):
                     grouped_items[acc.item_code]  = total_qty
 
     # ── 7. Validate we have something to request ─────────────────────────────
-    if not grouped_items and not size_sensitive_items:
-        frappe.throw(_("No accessory items found across all Cost Sheets for this Sales Order."))
+    # if not grouped_items and not size_sensitive_items:
+    #     frappe.throw(_("No accessory items found across all Cost Sheets for this Sales Order."))
 
     # ── 8. Fetch defaults once ───────────────────────────────────────────────
     default_warehouse = frappe.db.get_single_value("Stock Settings", "default_warehouse")
@@ -165,12 +165,13 @@ def create_material_request_for_accessories(sales_order, schedule_date):
       # remove if field does not exist
 
     # Grouped rows (size_sensitive = 0)
-    for item_code, qty in grouped_items.items():
-        mr.append("items", {
-            "item_code":     item_code,
-            "qty":           round(float(qty)),
-            "schedule_date": schedule_date,
-            "uom":           frappe.db.get_value("Item", item_code, "stock_uom"),
+    if grouped_items:
+        for item_code, qty in grouped_items.items():
+            mr.append("items", {
+                "item_code":     item_code,
+                "qty":           round(float(qty)),
+                "schedule_date": schedule_date,
+                "uom":           frappe.db.get_value("Item", item_code, "stock_uom"),
             "warehouse":     default_warehouse,
             "custom_size":   "All Sizes",
             "custom_price_list":get_price_list_by_item_code(item_code).get("price_list") or "",
@@ -178,32 +179,34 @@ def create_material_request_for_accessories(sales_order, schedule_date):
         })
 
     # Individual rows (size_sensitive = 1)
-    for acc in size_sensitive_items:
-        mr.append("items", {
-            "item_code":     acc["item_code"],
-            "qty":           round(float(acc["qty"])),
-            "custom_size":   acc["custom_size"],
-            "custom_ean":    acc["custom_ean"],
-            "schedule_date": schedule_date,
-            "uom":           frappe.db.get_value("Item", acc["item_code"], "stock_uom"),
-            "warehouse":     default_warehouse,
-            "custom_price_list":get_price_list_by_item_code(acc["item_code"]).get("price_list") or "",
-            "rate":get_price_list_by_item_code(acc["item_code"]).get("price_list_rate") or 0
-        })
+    if size_sensitive_items:
+        for acc in size_sensitive_items:
+            mr.append("items", {
+                "item_code":     acc["item_code"],
+                "qty":           round(float(acc["qty"])),
+                "custom_size":   acc["custom_size"],
+                "custom_ean":    acc["custom_ean"],
+                "schedule_date": schedule_date,
+                "uom":           frappe.db.get_value("Item", acc["item_code"], "stock_uom"),
+                "warehouse":     default_warehouse,
+                "custom_price_list":get_price_list_by_item_code(acc["item_code"]).get("price_list") or "",
+                "rate":get_price_list_by_item_code(acc["item_code"]).get("price_list_rate") or 0
+            })
 
     # Individual rows (size_sensitive = 0 but with sizes from Job Costing Accessory defined and matching custom_size)
-    for acc in custom_size_items:
-        mr.append("items", {
-            "item_code":     acc["item_code"],
-            "qty":           round(float(acc["qty"])),
-            "custom_size":   acc["custom_size"],
-            "custom_ean":    acc["custom_ean"],
-            "schedule_date": schedule_date,
-            "uom":           frappe.db.get_value("Item", acc["item_code"], "stock_uom"),
-            "warehouse":     default_warehouse,
-            "custom_price_list":get_price_list_by_item_code(acc["item_code"]).get("price_list") or "",
-            "rate":get_price_list_by_item_code(acc["item_code"]).get("price_list_rate") or 0
-        })
+    if custom_size_items:
+        for acc in custom_size_items:
+            mr.append("items", {
+                "item_code":     acc["item_code"],
+                "qty":           round(float(acc["qty"])),
+                "custom_size":   acc["custom_size"],
+                "custom_ean":    acc["custom_ean"],
+                "schedule_date": schedule_date,
+                "uom":           frappe.db.get_value("Item", acc["item_code"], "stock_uom"),
+                "warehouse":     default_warehouse,
+                "custom_price_list":get_price_list_by_item_code(acc["item_code"]).get("price_list") or "",
+                "rate":get_price_list_by_item_code(acc["item_code"]).get("price_list_rate") or 0
+            })
 
     mr.insert()
 
