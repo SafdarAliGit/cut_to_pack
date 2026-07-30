@@ -131,7 +131,7 @@ def create_material_request_for_accessories(sales_order, schedule_date):
                     "custom_size": custom_size,
                     "custom_ean": custom_ean
                 })
-            else:
+            if flt(acc.size_sensitive) == 0 and not sizes:
                 # size_sensitive unchecked — GROUP by item_code
                 if acc.item_code in grouped_items:
                     grouped_items[acc.item_code] += total_qty
