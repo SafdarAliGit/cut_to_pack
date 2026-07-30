@@ -123,7 +123,7 @@ def create_material_request_for_accessories(sales_order, schedule_date):
                     "custom_ean": custom_ean
                 })
 
-            if flt(acc.size_sensitive) == 1:
+            if flt(acc.size_sensitive) == 1 and not acc.sizes:
                 # size_sensitive checked — NO grouping, keep as individual row
                 size_sensitive_items.append({
                     "item_code": acc.item_code,
