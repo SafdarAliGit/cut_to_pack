@@ -50,6 +50,7 @@ def create_material_request_for_accessories(sales_order, schedule_date):
     customer             = so.customer
     grouped_items        = {}   # { item_code: total_qty }  — non-size-sensitive
     size_sensitive_items = []   # flat list                 — size-sensitive
+    custom_size_items     = []   # flat list                 — size-sensitive with custom_size
 
     # ── 3. Loop through SO items ─────────────────────────────────────────────
     for item in so.items:
@@ -86,7 +87,7 @@ def create_material_request_for_accessories(sales_order, schedule_date):
         accessory_items = frappe.get_all(
             "Job Costing Accessory",
             filters={"parent": master},
-            fields=["item_code", "qty", "size_sensitive","excess_percentage"]
+            fields=["item_code", "qty", "size_sensitive","excess_percentage","sizes"]
         )
 
         if not accessory_items:
@@ -104,6 +105,23 @@ def create_material_request_for_accessories(sales_order, schedule_date):
 
             if total_qty <= 0:
                 continue
+
+            #to compare sizes from Job Costing Accessory and Sales Order item, we need to check if the accessory is size sensitive and if it has sizes defined. If the accessory is not size sensitive (size_sensitive = 0) and has sizes defined, we will add it to the custom_size_items list. If the accessory is size sensitive (size_sensitive = 1), we will add it to the size_sensitive_items list. Otherwise, we will group the items by item_code in the grouped_items dictionary.
+            
+            sizes = frappe.parse_json(acc.sizes) or []
+            if not isinstance(sizes, list):
+                sizes = [sizes]
+
+            sizes_norm = [str(s).strip() for s in sizes]
+            custom_size_norm = str(custom_size or "").strip()
+
+            if flt(acc.size_sensitive) == 0 and sizes and custom_size_norm in sizes_norm:
+                custom_size_items.append({
+                    "item_code": acc.item_code,
+                    "qty":       total_qty,
+                    "custom_size": custom_size,
+                    "custom_ean": custom_ean
+                })
 
             if flt(acc.size_sensitive) == 1:
                 # size_sensitive checked — NO grouping, keep as individual row
@@ -161,6 +179,20 @@ def create_material_request_for_accessories(sales_order, schedule_date):
 
     # Individual rows (size_sensitive = 1)
     for acc in size_sensitive_items:
+        mr.append("items", {
+            "item_code":     acc["item_code"],
+            "qty":           round(float(acc["qty"])),
+            "custom_size":   acc["custom_size"],
+            "custom_ean":    acc["custom_ean"],
+            "schedule_date": schedule_date,
+            "uom":           frappe.db.get_value("Item", acc["item_code"], "stock_uom"),
+            "warehouse":     default_warehouse,
+            "custom_price_list":get_price_list_by_item_code(acc["item_code"]).get("price_list") or "",
+            "rate":get_price_list_by_item_code(acc["item_code"]).get("price_list_rate") or 0
+        })
+
+    # Individual rows (size_sensitive = 0 but with sizes from Job Costing Accessory defined and matching custom_size)
+    for acc in custom_size_items:
         mr.append("items", {
             "item_code":     acc["item_code"],
             "qty":           round(float(acc["qty"])),
