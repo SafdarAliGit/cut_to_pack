@@ -41,6 +41,10 @@ refresh(frm) {
         create_material_request_for_knitting_service(frm);
     }, __('Material Request'));
 
+     frm.add_custom_button(__('Ready Fabric Request'), function() {
+        create_material_request_for_knitting_service(frm);
+    }, __('Material Request'));
+
     frm.add_custom_button(__('Dyeing Service'), function() {
         create_material_request_for_dyeing_service(frm);
     }, __('Material Request'));
@@ -120,6 +124,41 @@ function create_material_request_for_knitting_service(frm){
             });
             dialog.show();
 }
+
+function create_material_request_for_ready_fabric(frm){
+    let dialog = new frappe.ui.Dialog({
+                title: __('Create Ready Fabric Material Request'),
+                fields: [
+                    {
+                        fieldtype: "Date",
+                        fieldname: "schedule_date",
+                        label: __("Required By Date"),
+                        reqd: 1,
+                        default: frappe.datetime.add_days(frappe.datetime.nowdate(), 7)
+                    }
+                ],
+                primary_action_label: __("Create"),
+                primary_action(values) {
+                    dialog.hide();
+                    frappe.call({
+                        method: "cut_to_pack.cut_to_pack.overrides.create_material_request_for_ready_fabric.create_material_request_for_ready_fabric",
+                        args: {
+                            sales_order    : frm.doc.name,
+                            schedule_date  : values.schedule_date
+                        },
+                        freeze: true,
+                        freeze_message: __("Creating Material Request..."),
+                        callback(r) {
+                            if (r.message) {
+                                frappe.set_route("Form", r.message.doctype, r.message.name);
+                            }
+                        }
+                    });
+                }
+            });
+            dialog.show();
+}
+
 
 function create_material_request_for_dyeing_service(frm){
     let dialog = new frappe.ui.Dialog({
