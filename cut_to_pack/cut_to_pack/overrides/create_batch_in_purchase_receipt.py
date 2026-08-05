@@ -8,7 +8,7 @@ def create_batches_for_greige_lot(doc, method):
     Creates one Batch per Purchase Receipt Item row (Lot-00001, Lot-00002, ...)
     and stamps custom_greige_lot_no + batch_no on that row.
     """
-    if doc.custom_request_for and doc.custom_request_for != "Knitting Services":
+    if doc.custom_request_for != "Knitting Services":
         return
     for row in doc.items:
         # Safety guard: don't recreate if already set (e.g. on amended documents,
