@@ -51,7 +51,7 @@ refresh(frm) {
 
 
      frm.add_custom_button(__('Ready Fabric'), function() {
-        create_material_request_for_knitting_service(frm);
+        create_material_request_for_ready_fabric(frm);
     }, __('Material Request'));
 
     frm.add_custom_button(__('Dyeing Service'), function() {
