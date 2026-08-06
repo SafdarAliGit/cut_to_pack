@@ -19,7 +19,7 @@ def create_material_request_for_ready_fabric(sales_order, schedule_date):
 
     if mr:
         frappe.throw(
-            _("Knitting Service Material Request {0} already exists for this Sales Order.").format(
+            _("Ready Fabric Material Request {0} already exists for this Sales Order.").format(
                 frappe.bold(frappe.utils.get_link_to_form("Material Request", mr))
             )
         )
@@ -114,8 +114,7 @@ def create_material_request_for_ready_fabric(sales_order, schedule_date):
 
     for (fabric_item_code, part, color), qty in grouped_items.items():
         mr.append("items", {
-            "item_code"          : "Ready Fabric",  # hardcoded service item
-            "custom_fabric_item" : fabric_item_code,     # from Job Costing Fabric.item_code
+            "item_code"          : fabric_item_code,  # hardcoded service item    # from Job Costing Fabric.item_code
             "custom_part"        : part, 
             "custom_color"       : color,                # from Job Costing Fabric.color        
             "qty"                : round(float(qty)-(float(qty)*(settings.knitting_deduction_percentage/100)),2),
@@ -124,27 +123,6 @@ def create_material_request_for_ready_fabric(sales_order, schedule_date):
             "warehouse"          : default_warehouse,
             "custom_price_list":get_price_list_by_item_code("Ready Fabric").get("price_list") or "",
             "rate":get_price_list_by_item_code("Ready Fabric").get("price_list_rate") or 0
-        })
-        
-    for row in yarn_items:
-        mr.append("custom_yarn_detail", {
-            "item_code": row.item_code,
-            "item_name": row.item_name,
-            "yarn_item": row.yarn_item,
-            "ratio": row.ratio,
-            "uom": row.uom,
-            "qty": row.qty,
-            "rate": row.rate,
-            "amount": row.amount,
-            "rate_lbs": row.rate_lbs,
-            "pcs": row.pcs,
-            "fabric_kg": row.fabric_kg,
-            "bags": row.bags,
-            "yarn_qty": row.yarn_qty,
-            "part": row.part,
-            "req_yarn_qty": total_ab_qty * (row.yarn_qty or 0),
-            "fabric_qty": round((total_ab_qty * (row.yarn_qty or 0)) - ((total_ab_qty * (row.yarn_qty or 0)) * (settings.knitting_deduction_percentage / 100)),2),
-            "color": row.color,
         })
 
     mr.insert()

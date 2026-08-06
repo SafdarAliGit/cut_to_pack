@@ -21,13 +21,24 @@ refresh(frm) {
             ["item_group", "=", "Products"]
         ]
     };
-    }),
+    });
     
 
     // ── Material Requests group ──────────────────────────────────────────
-    frm.add_custom_button(__('Fabric'), function() {
+    if (parseInt(frm.doc.custom_procure_ready_fabric) === 0) {
+    frm.add_custom_button(__('Yarn'), function() {
         create_material_request_for_fabric(frm);
     }, __('Material Request'));
+
+     frm.add_custom_button(__('Knitting Service'), function() {
+        create_material_request_for_knitting_service(frm);
+    }, __('Material Request'));
+    }else{
+       frm.remove_custom_button(__('Yarn'), __('Material Request'));
+       frm.remove_custom_button(__('Knitting Service'), __('Material Request'));
+    }
+
+  
 
     frm.add_custom_button(__('Accessories'), function() {
         create_material_request_for_accessories(frm);
@@ -37,11 +48,9 @@ refresh(frm) {
         create_material_request_for_other_accessories(frm);
     }, __('Material Request'));
 
-    frm.add_custom_button(__('Knitting Service'), function() {
-        create_material_request_for_knitting_service(frm);
-    }, __('Material Request'));
 
-     frm.add_custom_button(__('Ready Fabric Request'), function() {
+
+     frm.add_custom_button(__('Ready Fabric'), function() {
         create_material_request_for_knitting_service(frm);
     }, __('Material Request'));
 
@@ -63,7 +72,10 @@ refresh(frm) {
     }, 0);
 
     
-}
+},
+ custom_procure_ready_fabric(frm) {
+        frm.refresh();
+    }
 });
 
 frappe.ui.form.on("Sales Order Item", {
