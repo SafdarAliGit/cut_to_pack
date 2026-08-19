@@ -61,15 +61,9 @@ def create_material_request_for_ready_fabric(sales_order, schedule_date):
         fabric_items = frappe.get_all(
             "Job Costing Fabric",
             filters={"parent": master},
-            fields=["item_code","part", "yarn_qty","color"]   # item_code -> custom_fabric_item
+            fields=["item_code","part", "total_body_gross","color"]   # item_code -> custom_fabric_item
         )
 
-        yarn_items = frappe.get_all(
-            "Job Costing Fabric",
-            filters={"parent": master},
-            fields=["item_code", "item_name", "yarn_item", "ratio", "uom", "qty",
-                    "rate", "amount", "rate_lbs", "pcs", "fabric_kg", "bags", "yarn_qty", "part","color"]
-        )
 
         if not fabric_items:
             frappe.msgprint(
@@ -83,7 +77,7 @@ def create_material_request_for_ready_fabric(sales_order, schedule_date):
             part = fabric.part
             color = fabric.color
             key = (fabric_item_code, part, color)
-            total_qty        = flt(fabric.yarn_qty) * so_qty
+            total_qty        = flt(fabric.total_body_gross) * so_qty
             grouped_items[key] = grouped_items.get(key, 0) + total_qty
 
         
