@@ -60,7 +60,7 @@ frappe.ui.form.on("Packing Detail", {
 function calculate_row(frm, cdt, cdn) {
 	const row = locals[cdt][cdn];
 
-	const pack_qty = flt(row.pcs_per_ctn) * flt(row.no_of_ctn) + flt(row.loose_pcs);
+	const pack_qty = flt(row.pcs_per_ctn) * (flt(row.no_of_ctn) + flt(row.loose_ctn)) + flt(row.loose_pcs);
 	frappe.model.set_value(cdt, cdn, "pack_qty", pack_qty);
 
 	const short_excess_percentage = flt(row.qty) ? (pack_qty / flt(row.qty)) * 100 : 0;
@@ -69,7 +69,7 @@ function calculate_row(frm, cdt, cdn) {
 	const net_weight = flt(row.weight_per_pcs) * pack_qty;
 	frappe.model.set_value(cdt, cdn, "net_weight", net_weight);
 
-	const ctn_weight = flt(row.no_of_ctn) * flt(row.weight_per_ctn);
+	const ctn_weight = (flt(row.no_of_ctn) + flt(row.loose_ctn)) * flt(row.weight_per_ctn);
 	frappe.model.set_value(cdt, cdn, "ctn_weight", ctn_weight);
 
 	frappe.model.set_value(cdt, cdn, "gross_weight", net_weight + ctn_weight);
