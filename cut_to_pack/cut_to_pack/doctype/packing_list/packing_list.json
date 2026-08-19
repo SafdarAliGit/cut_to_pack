@@ -1,0 +1,171 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "format:PL-{#####}",
+ "creation": "2026-08-19 11:12:00",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "date",
+  "sales_order",
+  "article",
+  "column_break_pl1",
+  "style",
+  "incoterm",
+  "product_description",
+  "column_break_pl2",
+  "sales_order_date",
+  "sales_order_qty",
+  "section_break_packing_detail",
+  "packing_detail",
+  "section_break_summary",
+  "total_ctn",
+  "column_break_pl3",
+  "total_pack_qty",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "default": "Today",
+   "fieldname": "date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "sales_order",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Sale Order",
+   "options": "Sales Order",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_pl1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fetch_from": "sales_order.custom_article_no",
+   "fieldname": "article",
+   "fieldtype": "Link",
+   "label": "Article",
+   "options": "Item",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "sales_order.custom_style",
+   "fieldname": "style",
+   "fieldtype": "Link",
+   "label": "Style",
+   "options": "Style",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_pl2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fetch_from": "sales_order.incoterm",
+   "fieldname": "incoterm",
+   "fieldtype": "Link",
+   "label": "Incoterm",
+   "options": "Incoterm",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "sales_order.custom_product",
+   "fieldname": "product_description",
+   "fieldtype": "Link",
+   "label": "Product Description",
+   "options": "Product Type",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "sales_order.transaction_date",
+   "fieldname": "sales_order_date",
+   "fieldtype": "Date",
+   "label": "Sale Order Date",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "sales_order.total_qty",
+   "fieldname": "sales_order_qty",
+   "fieldtype": "Float",
+   "label": "Sale Order Qty",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_packing_detail",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "packing_detail",
+   "fieldtype": "Table",
+   "label": "Packing Detail",
+   "options": "Packing Detail"
+  },
+  {
+   "fieldname": "section_break_summary",
+   "fieldtype": "Section Break",
+   "label": "Summary"
+  },
+  {
+   "default": "0",
+   "fieldname": "total_ctn",
+   "fieldtype": "Int",
+   "label": "Total CTN",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_pl3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "total_pack_qty",
+   "fieldtype": "Int",
+   "label": "Total Pack Qty",
+   "read_only": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Packing List",
+   "print_hide": 1,
+   "read_only": 1,
+   "search_index": 1
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-08-19 16:30:54.112173",
+ "modified_by": "Administrator",
+ "module": "Cut To Pack",
+ "name": "Packing List",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}
