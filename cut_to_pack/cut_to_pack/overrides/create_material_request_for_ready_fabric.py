@@ -59,7 +59,7 @@ def create_material_request_for_ready_fabric(sales_order, schedule_date):
             )
 
         fabric_items = frappe.get_all(
-            "Job Costing Fabric",
+            "Fabric Calculations",
             filters={"parent": master},
             fields=["item_code","part", "total_body_gross","color"]   # item_code -> custom_fabric_item
         )
