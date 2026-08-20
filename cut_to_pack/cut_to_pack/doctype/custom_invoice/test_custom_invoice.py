@@ -5,5 +5,5 @@
 from frappe.tests.utils import FrappeTestCase
 
 
-class TestCustomSale(FrappeTestCase):
+class TestCustomInvoice(FrappeTestCase):
 	pass

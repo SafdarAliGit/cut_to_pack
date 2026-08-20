@@ -192,14 +192,14 @@
    "print_hide": 1
   },
   {
-   "default": "CS-.YYYY.-",
+   "default": "CI-.YYYY.-",
    "fieldname": "naming_series",
    "fieldtype": "Select",
    "label": "Series",
    "no_copy": 1,
    "oldfieldname": "naming_series",
    "oldfieldtype": "Select",
-   "options": "CS-.YYYY.-\nCS-RET-.YYYY.-",
+   "options": "CI-.YYYY.-\nCI-RET-.YYYY.-",
    "print_hide": 1,
    "reqd": 1,
    "set_only_once": 1
@@ -315,7 +315,7 @@
    "no_copy": 1,
    "oldfieldname": "amended_from",
    "oldfieldtype": "Data",
-   "options": "Custom Sale",
+   "options": "Custom Invoice",
    "print_hide": 1,
    "print_width": "150px",
    "read_only": 1,
@@ -359,9 +359,9 @@
    "depends_on": "is_return",
    "fieldname": "return_against",
    "fieldtype": "Link",
-   "label": "Return Against Custom Sale",
+   "label": "Return Against Custom Invoice",
    "no_copy": 1,
-   "options": "Custom Sale",
+   "options": "Custom Invoice",
    "print_hide": 1,
    "read_only": 1,
    "search_index": 1
@@ -534,10 +534,10 @@
    "allow_bulk_edit": 1,
    "fieldname": "items",
    "fieldtype": "Table",
-   "label": "Custom Sale Item",
+   "label": "Custom Invoice Item",
    "oldfieldname": "delivery_note_details",
    "oldfieldtype": "Table",
-   "options": "Custom Sale Item",
+   "options": "Custom Invoice Item",
    "reqd": 1
   },
   {
@@ -679,7 +679,7 @@
    "label": "Sales Taxes and Charges",
    "oldfieldname": "other_charges",
    "oldfieldtype": "Table",
-   "options": "Custom Sale Taxes and Charges"
+   "options": "Custom Invoice Taxes and Charges"
   },
   {
    "fieldname": "section_break_44",
@@ -931,7 +931,7 @@
    "label": "Packed Items",
    "oldfieldname": "packing_details",
    "oldfieldtype": "Table",
-   "options": "Custom Sale Packed Item",
+   "options": "Custom Invoice Packed Item",
    "print_hide": 1
   },
   {
@@ -949,7 +949,7 @@
    "fieldname": "pricing_rules",
    "fieldtype": "Table",
    "label": "Pricing Rule Detail",
-   "options": "Custom Sale Pricing Rule Detail",
+   "options": "Custom Invoice Pricing Rule Detail",
    "read_only": 1
   },
   {
@@ -1347,7 +1347,7 @@
    "label": "Sales Team",
    "oldfieldname": "sales_team",
    "oldfieldtype": "Table",
-   "options": "Custom Sale Team",
+   "options": "Custom Invoice Team",
    "print_hide": 1
   },
   {
@@ -1524,7 +1524,7 @@
  "modified": "2026-08-20 13:47:00.138193",
  "modified_by": "Administrator",
  "module": "Cut To Pack",
- "name": "Custom Sale",
+ "name": "Custom Invoice",
  "naming_rule": "By \"Naming Series\" field",
  "owner": "Administrator",
  "permissions": [

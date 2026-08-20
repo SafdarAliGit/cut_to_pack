@@ -1,6 +1,6 @@
 {
  "doctype": "DocType",
- "name": "Custom Sale Packed Item",
+ "name": "Custom Invoice Packed Item",
  "module": "Cut To Pack",
  "istable": 1,
  "editable_grid": 1,

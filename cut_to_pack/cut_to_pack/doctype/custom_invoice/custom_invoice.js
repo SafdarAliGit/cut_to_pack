@@ -5,21 +5,21 @@
 
 // The included sales_common.js (and the taxes-and-charges-template snippet it
 // pulls in) hardcode `cur_frm.cscript.tax_table = "Sales Taxes and Charges"`.
-// Custom Sale uses its own renamed child table, so point it there instead —
+// Custom Invoice uses its own renamed child table, so point it there instead —
 // this is what wires up the tax row (rate/tax_amount/row_id) change triggers
 // in erpnext's TransactionController to the correct child doctype.
-cur_frm.cscript.tax_table = "Custom Sale Taxes and Charges";
+cur_frm.cscript.tax_table = "Custom Invoice Taxes and Charges";
 
 frappe.provide("erpnext.selling");
 
-frappe.ui.form.on("Custom Sale", {
+frappe.ui.form.on("Custom Invoice", {
 	setup(frm) {
 		frm.set_df_property("packed_items", "cannot_add_rows", true);
 		frm.set_df_property("packed_items", "cannot_delete_rows", true);
 	},
 });
 
-frappe.ui.form.on("Custom Sale Item", {
+frappe.ui.form.on("Custom Invoice Item", {
 	expense_account(frm, cdt, cdn) {
 		const d = locals[cdt][cdn];
 		frm.update_in_all_rows("items", "expense_account", d.expense_account);
@@ -30,7 +30,7 @@ frappe.ui.form.on("Custom Sale Item", {
 	},
 });
 
-erpnext.selling.CustomSaleController = class CustomSaleController extends (
+erpnext.selling.CustomInvoiceController = class CustomInvoiceController extends (
 	erpnext.selling.SellingController
 ) {
 	refresh(doc, dt, dn) {
@@ -44,7 +44,7 @@ erpnext.selling.CustomSaleController = class CustomSaleController extends (
 				function () {
 					erpnext.utils.map_current_doc({
 						method:
-							"cut_to_pack.cut_to_pack.doctype.custom_sale.custom_sale.make_custom_sale_from_packing_list",
+							"cut_to_pack.cut_to_pack.doctype.custom_invoice.custom_invoice.make_custom_invoice_from_packing_list",
 						source_doctype: "Packing List",
 						target: me.frm,
 						date_field: "date",
@@ -62,4 +62,4 @@ erpnext.selling.CustomSaleController = class CustomSaleController extends (
 	}
 };
 
-cur_frm.script_manager.make(erpnext.selling.CustomSaleController);
+cur_frm.script_manager.make(erpnext.selling.CustomInvoiceController);

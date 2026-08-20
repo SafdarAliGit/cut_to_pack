@@ -4,5 +4,5 @@
 from frappe.model.document import Document
 
 
-class CustomSaleItem(Document):
+class CustomInvoicePackedItem(Document):
 	pass

@@ -1,6 +1,6 @@
 {
  "doctype": "DocType",
- "name": "Custom Sale Taxes and Charges",
+ "name": "Custom Invoice Taxes and Charges",
  "module": "Cut To Pack",
  "istable": 1,
  "editable_grid": 1,

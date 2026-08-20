@@ -4,5 +4,5 @@
 from frappe.model.document import Document
 
 
-class CustomSalePricingRuleDetail(Document):
+class CustomInvoiceTeam(Document):
 	pass

@@ -9,7 +9,7 @@ from frappe.utils import flt
 from erpnext.controllers.selling_controller import SellingController
 
 # Fields on "Packing List" (the header/parent) that must never be copied onto
-# the "Custom Sale" header when pulling items in via "Get Items From > Packing List".
+# the "Custom Invoice" header when pulling items in via "Get Items From > Packing List".
 # Only item rows are meant to be fetched (header is filled in by the user).
 PACKING_LIST_HEADER_FIELDS_TO_SKIP = [
 	"date",
@@ -27,7 +27,7 @@ PACKING_LIST_HEADER_FIELDS_TO_SKIP = [
 ]
 
 
-class CustomSale(SellingController):
+class CustomInvoice(SellingController):
 	def validate(self):
 		super().validate()
 
@@ -37,7 +37,7 @@ class CustomSale(SellingController):
 
 		# erpnext only auto-calls these for a hardcoded list of doctype names
 		# ("Sales Order", "Delivery Note", "Sales Invoice", "POS Invoice") inside
-		# AccountsController.calculate_taxes_and_totals - "Custom Sale" isn't in
+		# AccountsController.calculate_taxes_and_totals - "Custom Invoice" isn't in
 		# that list, so the Sales Team commission/contribution numbers would
 		# otherwise never be computed.
 		self.calculate_commission()
@@ -51,7 +51,7 @@ class CustomSale(SellingController):
 		simple `grand_total * conversion_rate` formula for a hardcoded list of
 		doctype names ("Sales Order", "Delivery Note", "Sales Invoice" etc.) and
 		falls back to a Purchase-side "taxes_and_charges_added/deducted" formula
-		for anything else - which "Custom Sale" would otherwise hit since it isn't
+		for anything else - which "Custom Invoice" would otherwise hit since it isn't
 		literally named "Delivery Note". Re-apply the same formula Delivery Note
 		uses so totals match exactly."""
 		self.base_grand_total = flt(
@@ -91,9 +91,9 @@ class CustomSale(SellingController):
 
 
 @frappe.whitelist()
-def make_custom_sale_from_packing_list(source_name, target_doc=None):
+def make_custom_invoice_from_packing_list(source_name, target_doc=None):
 	"""Pull Packing Detail rows from one or more submitted Packing List documents
-	into Custom Sale Item rows. Used by the "Get Items From > Packing List" button."""
+	into Custom Invoice Item rows. Used by the "Get Items From > Packing List" button."""
 
 	def update_item(source, target, source_parent):
 		target.item_code = source.article
@@ -113,12 +113,12 @@ def make_custom_sale_from_packing_list(source_name, target_doc=None):
 		source_name,
 		{
 			"Packing List": {
-				"doctype": "Custom Sale",
+				"doctype": "Custom Invoice",
 				"field_no_map": PACKING_LIST_HEADER_FIELDS_TO_SKIP,
 				"validation": {"docstatus": ["=", 1]},
 			},
 			"Packing Detail": {
-				"doctype": "Custom Sale Item",
+				"doctype": "Custom Invoice Item",
 				"postprocess": update_item,
 			},
 		},
