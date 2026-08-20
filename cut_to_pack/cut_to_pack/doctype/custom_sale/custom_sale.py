@@ -1,0 +1,128 @@
+# Copyright (c) 2026, Safdar Ali and contributors
+# For license information, please see license.txt
+
+import frappe
+from frappe import _
+from frappe.model.mapper import get_mapped_doc
+from frappe.utils import flt
+
+from erpnext.controllers.selling_controller import SellingController
+
+# Fields on "Packing List" (the header/parent) that must never be copied onto
+# the "Custom Sale" header when pulling items in via "Get Items From > Packing List".
+# Only item rows are meant to be fetched (header is filled in by the user).
+PACKING_LIST_HEADER_FIELDS_TO_SKIP = [
+	"date",
+	"sales_order",
+	"article",
+	"style",
+	"incoterm",
+	"product_description",
+	"sales_order_date",
+	"sales_order_qty",
+	"total_ctn",
+	"total_pack_qty",
+	"amended_from",
+	"naming_series",
+]
+
+
+class CustomSale(SellingController):
+	def validate(self):
+		super().validate()
+
+		from erpnext.stock.doctype.packed_item.packed_item import make_packing_list
+
+		make_packing_list(self)
+
+		# erpnext only auto-calls these for a hardcoded list of doctype names
+		# ("Sales Order", "Delivery Note", "Sales Invoice", "POS Invoice") inside
+		# AccountsController.calculate_taxes_and_totals - "Custom Sale" isn't in
+		# that list, so the Sales Team commission/contribution numbers would
+		# otherwise never be computed.
+		self.calculate_commission()
+		self.calculate_contribution()
+
+		self.calculate_custom_totals()
+		self.set_base_grand_total()
+
+	def set_base_grand_total(self):
+		"""erpnext's generic tax engine (calculate_taxes_and_totals) only uses the
+		simple `grand_total * conversion_rate` formula for a hardcoded list of
+		doctype names ("Sales Order", "Delivery Note", "Sales Invoice" etc.) and
+		falls back to a Purchase-side "taxes_and_charges_added/deducted" formula
+		for anything else - which "Custom Sale" would otherwise hit since it isn't
+		literally named "Delivery Note". Re-apply the same formula Delivery Note
+		uses so totals match exactly."""
+		self.base_grand_total = flt(
+			flt(self.grand_total * self.conversion_rate, self.precision("base_grand_total"))
+			if self.total_taxes_and_charges
+			else self.base_net_total
+		)
+		self.set_total_in_words()
+
+	def calculate_custom_totals(self):
+		"""Recompute the carton / weight custom fields, same logic as Delivery Note's
+		`update_delivery_note_totals` hook, kept in sync per item row and as document totals."""
+		total_gross_weight = 0.0
+		total_carton = 0.0
+
+		for item in self.items:
+			qty = flt(item.qty)
+			pcs_per_ctn = flt(item.custom_pcs_per_ctn)
+
+			item.custom_total_carton = (
+				flt(qty / pcs_per_ctn, item.precision("custom_total_carton")) if pcs_per_ctn else 0.0
+			)
+			item.custom_total_gross_weight = flt(
+				item.custom_total_carton * flt(item.custom_gross_weight),
+				item.precision("custom_total_gross_weight"),
+			)
+			item.custom_net_weight_per_carton = flt(
+				item.custom_total_carton * flt(item.weight_per_unit),
+				item.precision("custom_net_weight_per_carton"),
+			)
+
+			total_gross_weight += item.custom_total_gross_weight
+			total_carton += item.custom_total_carton
+
+		self.custom_total_gross_weight = flt(total_gross_weight, self.precision("custom_total_gross_weight"))
+		self.custom_total_carton = flt(total_carton, self.precision("custom_total_carton"))
+
+
+@frappe.whitelist()
+def make_custom_sale_from_packing_list(source_name, target_doc=None):
+	"""Pull Packing Detail rows from one or more submitted Packing List documents
+	into Custom Sale Item rows. Used by the "Get Items From > Packing List" button."""
+
+	def update_item(source, target, source_parent):
+		target.item_code = source.article
+		target.custom_size = source.size
+		target.custom_style = source.style
+		target.custom_color = source.color
+		target.qty = source.pack_qty
+		target.rate = source.rate
+		target.custom_pcs_per_ctn = source.pcs_per_ctn
+		target.custom_total_carton = flt(source.no_of_ctn) + flt(source.loose_ctn)
+		target.custom_gross_weight = source.weight_per_pcs
+		target.custom_net_weight_per_carton = source.net_weight
+		target.custom_total_gross_weight = source.gross_weight
+
+	doclist = get_mapped_doc(
+		"Packing List",
+		source_name,
+		{
+			"Packing List": {
+				"doctype": "Custom Sale",
+				"field_no_map": PACKING_LIST_HEADER_FIELDS_TO_SKIP,
+				"validation": {"docstatus": ["=", 1]},
+			},
+			"Packing Detail": {
+				"doctype": "Custom Sale Item",
+				"postprocess": update_item,
+			},
+		},
+		target_doc,
+	)
+
+	return doclist

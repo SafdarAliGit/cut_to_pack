@@ -11,6 +11,7 @@
   "style",
   "color",
   "qty",
+  "rate",
   "column_break_pd1",
   "pcs_per_ctn",
   "no_of_ctn",
@@ -82,6 +83,15 @@
    "fieldtype": "Float",
    "in_list_view": 1,
    "label": "Qty",
+   "read_only": 1
+  },
+  {
+   "columns": 1,
+   "fetch_from": "sales_order_item.rate",
+   "fieldname": "rate",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Rate",
    "read_only": 1
   },
   {

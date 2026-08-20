@@ -43,7 +43,7 @@ def get_items_from_sales_order(sales_order):
 	rows = frappe.get_all(
 		"Sales Order Item",
 		filters={"parent": sales_order},
-		fields=["name", "item_code", "custom_size", "custom_style", "custom_color", "qty"],
+		fields=["name", "item_code", "custom_size", "custom_style", "custom_color", "qty", "rate"],
 		order_by="idx",
 	)
 
@@ -55,6 +55,7 @@ def get_items_from_sales_order(sales_order):
 			"style": row.custom_style,
 			"color": row.custom_color,
 			"qty": row.qty,
+			"rate": row.rate,
 		}
 		for row in rows
 	]
