@@ -108,6 +108,26 @@ def make_custom_invoice_from_packing_list(source_name, target_doc=None):
 		target.custom_net_weight_per_carton = source.net_weight
 		target.custom_total_gross_weight = source.gross_weight
 
+		# Packing List master fields, repeated onto every item row pulled from it.
+		target.custom_pl_date = source_parent.date
+		target.custom_pl_sales_order = source_parent.sales_order
+		target.custom_pl_article = source_parent.article
+		target.custom_pl_style = source_parent.style
+		target.custom_pl_incoterm = source_parent.incoterm
+		target.custom_pl_product_description = source_parent.product_description
+		target.custom_pl_sales_order_date = source_parent.sales_order_date
+		target.custom_pl_sales_order_qty = source_parent.sales_order_qty
+		target.custom_pl_total_ctn = source_parent.total_ctn
+		target.custom_pl_total_pack_qty = source_parent.total_pack_qty
+
+	def set_missing_values(source, target):
+		# get_mapped_doc only copies the field values named in update_item above -
+		# it never runs the standard item-defaulting logic, so uom/stock_uom/
+		# conversion_factor (and other Item-master defaults) are left blank
+		# unless we ask for them explicitly here.
+		target.run_method("set_missing_values")
+		target.run_method("calculate_taxes_and_totals")
+
 	doclist = get_mapped_doc(
 		"Packing List",
 		source_name,
@@ -123,6 +143,7 @@ def make_custom_invoice_from_packing_list(source_name, target_doc=None):
 			},
 		},
 		target_doc,
+		set_missing_values,
 	)
 
 	return doclist

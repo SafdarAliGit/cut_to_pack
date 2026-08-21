@@ -866,6 +866,71 @@
    "label": "Net Weight Per Carton",
    "options": null,
    "precision": "2"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "section_break_packing_list_ref",
+   "fieldtype": "Section Break",
+   "label": "Packing List Reference"
+  },
+  {
+   "fieldname": "custom_pl_date",
+   "fieldtype": "Date",
+   "label": "Packing List Date"
+  },
+  {
+   "fieldname": "custom_pl_sales_order",
+   "fieldtype": "Link",
+   "label": "Packing List Sales Order",
+   "options": "Sales Order"
+  },
+  {
+   "fieldname": "custom_pl_article",
+   "fieldtype": "Link",
+   "label": "Packing List Article",
+   "options": "Item"
+  },
+  {
+   "fieldname": "custom_pl_style",
+   "fieldtype": "Link",
+   "label": "Packing List Style",
+   "options": "Style"
+  },
+  {
+   "fieldname": "custom_pl_incoterm",
+   "fieldtype": "Link",
+   "label": "Packing List Incoterm",
+   "options": "Incoterm"
+  },
+  {
+   "fieldname": "column_break_pl_ref",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "custom_pl_product_description",
+   "fieldtype": "Link",
+   "label": "Packing List Product Description",
+   "options": "Product Type"
+  },
+  {
+   "fieldname": "custom_pl_sales_order_date",
+   "fieldtype": "Date",
+   "label": "Packing List Sales Order Date"
+  },
+  {
+   "fieldname": "custom_pl_sales_order_qty",
+   "fieldtype": "Float",
+   "label": "Packing List Sales Order Qty"
+  },
+  {
+   "fieldname": "custom_pl_total_ctn",
+   "fieldtype": "Int",
+   "label": "Packing List Total CTN"
+  },
+  {
+   "fieldname": "custom_pl_total_pack_qty",
+   "fieldtype": "Int",
+   "label": "Packing List Total Pack Qty"
   }
  ],
  "field_order": [
@@ -976,6 +1041,18 @@
   "custom_carton_no",
   "custom_pcs_per_ctn",
   "custom_total_carton",
-  "custom_net_weight_per_carton"
+  "custom_net_weight_per_carton",
+  "section_break_packing_list_ref",
+  "custom_pl_date",
+  "custom_pl_sales_order",
+  "custom_pl_article",
+  "custom_pl_style",
+  "custom_pl_incoterm",
+  "column_break_pl_ref",
+  "custom_pl_product_description",
+  "custom_pl_sales_order_date",
+  "custom_pl_sales_order_qty",
+  "custom_pl_total_ctn",
+  "custom_pl_total_pack_qty"
  ]
 }
