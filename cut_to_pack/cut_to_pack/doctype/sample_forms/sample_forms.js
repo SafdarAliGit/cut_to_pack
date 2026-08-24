@@ -2,7 +2,13 @@
 // For license information, please see license.txt
 
 frappe.ui.form.on('Sample Forms', {
-	// refresh: function(frm) {
-
-	// }
+	refresh: function(frm) {
+		frm.set_query("fabric", function() {
+			return {
+				filters: {
+					"item_group": "Fabric"
+				}
+			};
+		});
+	}
 });

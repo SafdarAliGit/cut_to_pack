@@ -2,7 +2,7 @@
  "actions": [],
  "allow_rename": 1,
  "autoname": "format:SMF-{YYYY}-{#####}",
- "creation": "2026-08-23 10:00:00.000000",
+ "creation": "2026-08-23 10:00:00",
  "default_view": "List",
  "doctype": "DocType",
  "engine": "InnoDB",
@@ -73,7 +73,7 @@
    "fieldname": "fabric",
    "fieldtype": "Link",
    "label": "Fabric",
-   "options": "Fabric"
+   "options": "Item"
   },
   {
    "fieldname": "size",
@@ -106,7 +106,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-08-23 10:00:00.000000",
+ "modified": "2026-08-24 17:56:14.028170",
  "modified_by": "Administrator",
  "module": "Cut To Pack",
  "name": "Sample Forms",
