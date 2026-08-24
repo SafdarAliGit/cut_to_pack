@@ -10,6 +10,7 @@
   "developer",
   "customer",
   "style",
+  "target_sate",
   "column_break_1",
   "article",
   "picture",
@@ -102,11 +103,16 @@
    "fieldtype": "Table",
    "label": "Sample Forms Item",
    "options": "Sample Forms Item"
+  },
+  {
+   "fieldname": "target_sate",
+   "fieldtype": "Date",
+   "label": "Target Sate"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-08-24 17:56:14.028170",
+ "modified": "2026-08-24 18:01:10.879241",
  "modified_by": "Administrator",
  "module": "Cut To Pack",
  "name": "Sample Forms",
