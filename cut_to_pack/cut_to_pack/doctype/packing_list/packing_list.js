@@ -49,6 +49,15 @@ frappe.ui.form.on("Packing Detail", {
 	weight_per_ctn(frm, cdt, cdn) {
 		calculate_row(frm, cdt, cdn);
 	},
+	length_cm(frm, cdt, cdn) {
+		calculate_row(frm, cdt, cdn);
+	},
+	width_cm(frm, cdt, cdn) {
+		calculate_row(frm, cdt, cdn);
+	},
+	height_cm(frm, cdt, cdn) {
+		calculate_row(frm, cdt, cdn);
+	},
 	packing_detail_add(frm) {
 		calculate_totals(frm);
 	},
@@ -74,18 +83,24 @@ function calculate_row(frm, cdt, cdn) {
 
 	frappe.model.set_value(cdt, cdn, "gross_weight", net_weight + ctn_weight);
 
+	const cbm = (flt(row.length_cm) * flt(row.width_cm) * flt(row.height_cm)) / 1000000;
+	frappe.model.set_value(cdt, cdn, "cbm", cbm);
+
 	calculate_totals(frm);
 }
 
 function calculate_totals(frm) {
 	let total_ctn = 0;
 	let total_pack_qty = 0;
+	let total_cbm = 0;
 
 	(frm.doc.packing_detail || []).forEach((row) => {
 		total_ctn += flt(row.no_of_ctn) + flt(row.loose_ctn);
 		total_pack_qty += flt(row.pack_qty);
+		total_cbm += flt(row.cbm);
 	});
 
 	frm.set_value("total_ctn", total_ctn);
 	frm.set_value("total_pack_qty", total_pack_qty);
+	frm.set_value("total_cbm", total_cbm);
 }

@@ -24,7 +24,13 @@
   "weight_per_ctn",
   "net_weight",
   "ctn_weight",
-  "gross_weight"
+  "gross_weight",
+  "section_break_pd3",
+  "length_cm",
+  "width_cm",
+  "column_break_pd4",
+  "height_cm",
+  "cbm"
  ],
  "fields": [
   {
@@ -173,6 +179,45 @@
    "fieldtype": "Float",
    "in_list_view": 1,
    "label": "Gross Weight",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_pd3",
+   "fieldtype": "Section Break",
+   "label": "Dimensions"
+  },
+  {
+   "columns": 1,
+   "fieldname": "length_cm",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Length (cm)"
+  },
+  {
+   "columns": 1,
+   "fieldname": "width_cm",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Width (cm)"
+  },
+  {
+   "fieldname": "column_break_pd4",
+   "fieldtype": "Column Break"
+  },
+  {
+   "columns": 1,
+   "fieldname": "height_cm",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Height (cm)"
+  },
+  {
+   "columns": 2,
+   "description": "(Length X Width X Height) / 1,000,000",
+   "fieldname": "cbm",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "CBM",
    "read_only": 1
   }
  ],
