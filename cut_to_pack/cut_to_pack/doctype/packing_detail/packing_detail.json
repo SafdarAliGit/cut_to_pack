@@ -30,7 +30,8 @@
   "width_cm",
   "column_break_pd4",
   "height_cm",
-  "cbm"
+  "cbm",
+  "packing_average"
  ],
  "fields": [
   {
@@ -219,12 +220,17 @@
    "in_list_view": 1,
    "label": "CBM",
    "read_only": 1
+  },
+  {
+   "fieldname": "packing_average",
+   "fieldtype": "Int",
+   "label": "Packing Average"
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-08-19 22:02:01.805241",
+ "modified": "2026-08-25 15:33:11.922978",
  "modified_by": "Administrator",
  "module": "Cut To Pack",
  "name": "Packing Detail",
