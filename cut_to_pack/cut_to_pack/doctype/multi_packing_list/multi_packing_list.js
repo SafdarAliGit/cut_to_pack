@@ -1,0 +1,120 @@
+// Copyright (c) 2026, Safdar Ali and contributors
+// For license information, please see license.txt
+
+frappe.ui.form.on("Multi Packing List", {
+	sales_orders_remove(frm) {
+		refetch_items(frm);
+	}
+});
+
+frappe.ui.form.on("Multi Packing List Sales Order", {
+	sales_order(frm) {
+		refetch_items(frm);
+	}
+});
+
+frappe.ui.form.on("Packing Detail", {
+	pcs_per_ctn(frm, cdt, cdn) {
+		calculate_row(frm, cdt, cdn);
+	},
+	no_of_ctn(frm, cdt, cdn) {
+		calculate_row(frm, cdt, cdn);
+	},
+	loose_ctn(frm, cdt, cdn) {
+		calculate_totals(frm);
+	},
+	loose_pcs(frm, cdt, cdn) {
+		calculate_row(frm, cdt, cdn);
+	},
+	weight_per_pcs(frm, cdt, cdn) {
+		calculate_row(frm, cdt, cdn);
+	},
+	weight_per_ctn(frm, cdt, cdn) {
+		calculate_row(frm, cdt, cdn);
+	},
+	length_cm(frm, cdt, cdn) {
+		calculate_row(frm, cdt, cdn);
+	},
+	width_cm(frm, cdt, cdn) {
+		calculate_row(frm, cdt, cdn);
+	},
+	height_cm(frm, cdt, cdn) {
+		calculate_row(frm, cdt, cdn);
+	},
+	packing_detail_add(frm) {
+		calculate_totals(frm);
+	},
+	packing_detail_remove(frm) {
+		calculate_totals(frm);
+	}
+});
+
+function refetch_items(frm) {
+	const sales_orders = (frm.doc.sales_orders || [])
+		.map((row) => row.sales_order)
+		.filter((so) => so);
+
+	if (!sales_orders.length) {
+		frm.clear_table("packing_detail");
+		frm.refresh_field("packing_detail");
+		calculate_totals(frm);
+		return;
+	}
+
+	frappe.call({
+		method: "cut_to_pack.cut_to_pack.doctype.multi_packing_list.multi_packing_list.get_items_from_sales_orders",
+		args: { sales_orders },
+		freeze: true,
+		freeze_message: __("Fetching items from Sales Orders..."),
+		callback(r) {
+			if (r.exc) return;
+
+			frm.clear_table("packing_detail");
+			(r.message || []).forEach((item) => {
+				const row = frm.add_child("packing_detail");
+				Object.assign(row, item);
+			});
+			frm.refresh_field("packing_detail");
+			calculate_totals(frm);
+		}
+	});
+}
+
+function calculate_row(frm, cdt, cdn) {
+	const row = locals[cdt][cdn];
+
+	const pack_qty = flt(row.pcs_per_ctn) * (flt(row.no_of_ctn) + flt(row.loose_ctn)) + flt(row.loose_pcs);
+	frappe.model.set_value(cdt, cdn, "pack_qty", pack_qty);
+
+	const short_excess_percentage = flt(row.qty) ? (pack_qty / flt(row.qty)) * 100 : 0;
+	frappe.model.set_value(cdt, cdn, "short_excess_percentage", short_excess_percentage);
+
+	const net_weight = flt(row.weight_per_pcs) * pack_qty;
+	frappe.model.set_value(cdt, cdn, "net_weight", net_weight);
+
+	const ctn_weight = (flt(row.no_of_ctn) + flt(row.loose_ctn)) * flt(row.weight_per_ctn);
+	frappe.model.set_value(cdt, cdn, "ctn_weight", ctn_weight);
+
+	frappe.model.set_value(cdt, cdn, "gross_weight", net_weight + ctn_weight);
+
+	const cbm = (flt(row.length_cm) * flt(row.width_cm) * flt(row.height_cm)) / 1000000;
+	frappe.model.set_value(cdt, cdn, "cbm", cbm);
+
+	calculate_totals(frm);
+}
+
+function calculate_totals(frm) {
+	let total_ctn = 0;
+	let total_pack_qty = 0;
+	let total_cbm = 0;
+
+	(frm.doc.packing_detail || []).forEach((row) => {
+		total_ctn += flt(row.no_of_ctn) + flt(row.loose_ctn);
+		total_pack_qty += flt(row.pack_qty);
+		total_cbm += flt(row.cbm);
+	});
+
+	frm.set_value("total_ctn", total_ctn);
+	frm.set_value("total_pack_qty", total_pack_qty);
+	frm.set_value("total_cbm", total_cbm);
+}
