@@ -3,13 +3,13 @@
 
 frappe.ui.form.on("Multi Packing List", {
 	sales_orders_remove(frm) {
-		refetch_items(frm);
+		sync_items(frm);
 	}
 });
 
 frappe.ui.form.on("Multi Packing List Sales Order", {
 	sales_order(frm) {
-		refetch_items(frm);
+		sync_items(frm);
 	}
 });
 
@@ -49,27 +49,49 @@ frappe.ui.form.on("Multi Packing Detail", {
 	}
 });
 
-function refetch_items(frm) {
-	const sales_orders = (frm.doc.sales_orders || [])
+function sync_items(frm) {
+	// Diff the header's Sales Orders against what's already in Packing Detail
+	// (each row carries its own sales_order) so existing rows - and any manual
+	// edits on them - are left untouched. Only newly-added orders are fetched
+	// and appended; only removed orders have their rows taken out.
+	const current_sales_orders = (frm.doc.sales_orders || [])
 		.map((row) => row.sales_order)
 		.filter((so) => so);
 
-	if (!sales_orders.length) {
-		frm.clear_table("packing_detail");
-		frm.refresh_field("packing_detail");
-		calculate_totals(frm);
-		return;
+	const sales_orders_in_detail = new Set(
+		(frm.doc.packing_detail || []).map((row) => row.sales_order).filter((so) => so)
+	);
+
+	const to_add = current_sales_orders.filter((so) => !sales_orders_in_detail.has(so));
+	const to_remove = [...sales_orders_in_detail].filter((so) => !current_sales_orders.includes(so));
+
+	if (to_remove.length) {
+		remove_items_for_sales_orders(frm, to_remove);
 	}
 
+	if (to_add.length) {
+		append_items_for_sales_orders(frm, to_add);
+	} else {
+		calculate_totals(frm);
+	}
+}
+
+function remove_items_for_sales_orders(frm, sales_orders_to_remove) {
+	frm.doc.packing_detail = (frm.doc.packing_detail || []).filter(
+		(row) => !sales_orders_to_remove.includes(row.sales_order)
+	);
+	frm.refresh_field("packing_detail");
+}
+
+function append_items_for_sales_orders(frm, sales_orders_to_add) {
 	frappe.call({
 		method: "cut_to_pack.cut_to_pack.doctype.multi_packing_list.multi_packing_list.get_items_from_sales_orders",
-		args: { sales_orders },
+		args: { sales_orders: sales_orders_to_add },
 		freeze: true,
 		freeze_message: __("Fetching items from Sales Orders..."),
 		callback(r) {
 			if (r.exc) return;
 
-			frm.clear_table("packing_detail");
 			(r.message || []).forEach((item) => {
 				const row = frm.add_child("packing_detail");
 				Object.assign(row, item);
