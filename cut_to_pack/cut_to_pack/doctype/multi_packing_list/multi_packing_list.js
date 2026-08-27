@@ -13,7 +13,7 @@ frappe.ui.form.on("Multi Packing List Sales Order", {
 	}
 });
 
-frappe.ui.form.on("Packing Detail", {
+frappe.ui.form.on("Multi Packing Detail", {
 	pcs_per_ctn(frm, cdt, cdn) {
 		calculate_row(frm, cdt, cdn);
 	},
