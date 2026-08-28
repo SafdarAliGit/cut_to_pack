@@ -9,6 +9,7 @@
   "sales_order_item",
   "article",
   "size",
+  "prepack",
   "style",
   "color",
   "qty",
@@ -23,6 +24,9 @@
   "column_break_mpd2",
   "weight_per_pcs",
   "weight_per_ctn",
+  "gross_weight_per_ctn",
+  "net_weight_total_ctn",
+  "gross_weight_total_ctn",
   "net_weight",
   "ctn_weight",
   "gross_weight",
@@ -72,6 +76,12 @@
    "label": "Size",
    "options": "Size",
    "read_only": 1
+  },
+  {
+   "fieldname": "prepack",
+   "fieldtype": "Link",
+   "label": "Prepack",
+   "options": "Size"
   },
   {
    "columns": 1,
@@ -167,7 +177,24 @@
   {
    "fieldname": "weight_per_ctn",
    "fieldtype": "Float",
-   "label": "Weight Per CTN"
+   "label": "Net Weight Per CTN"
+  },
+  {
+   "fieldname": "gross_weight_per_ctn",
+   "fieldtype": "Float",
+   "label": "Gross Weight Per CTN"
+  },
+  {
+   "fieldname": "net_weight_total_ctn",
+   "fieldtype": "Float",
+   "label": "Net Weight Total CTN",
+   "read_only": 1
+  },
+  {
+   "fieldname": "gross_weight_total_ctn",
+   "fieldtype": "Float",
+   "label": "Gross Weight Total CTN",
+   "read_only": 1
   },
   {
    "description": "Weigth Per PCS X Pack Qty",

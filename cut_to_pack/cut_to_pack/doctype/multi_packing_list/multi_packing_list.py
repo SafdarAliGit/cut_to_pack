@@ -29,16 +29,24 @@ class MultiPackingList(Document):
 			row.net_weight = flt(row.weight_per_pcs) * flt(row.pack_qty)
 			row.ctn_weight = cint(row.no_of_ctn) * flt(row.weight_per_ctn)
 			row.gross_weight = flt(row.net_weight) + flt(row.ctn_weight)
+			row.net_weight_total_ctn = cint(row.no_of_ctn) * flt(row.weight_per_ctn)
+			row.gross_weight_total_ctn = cint(row.no_of_ctn) * flt(row.gross_weight_per_ctn)
 
 	def calculate_totals(self):
 		total_ctn = 0
 		total_pack_qty = 0
+		total_net_weight = 0
+		total_gross_weight = 0
 		for row in self.packing_detail:
 			total_ctn += cint(row.no_of_ctn) + cint(row.loose_ctn)
 			total_pack_qty += cint(row.pack_qty)
+			total_net_weight += flt(row.net_weight_total_ctn)
+			total_gross_weight += flt(row.gross_weight_total_ctn)
 
 		self.total_ctn = total_ctn
 		self.total_pack_qty = total_pack_qty
+		self.total_net_weight = total_net_weight
+		self.total_gross_weight = total_gross_weight
 
 
 @frappe.whitelist()

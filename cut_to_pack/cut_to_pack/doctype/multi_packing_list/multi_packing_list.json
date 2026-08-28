@@ -8,6 +8,8 @@
  "engine": "InnoDB",
  "field_order": [
   "date",
+  "column_break_vpibl",
+  "invoice_no",
   "section_break_sales_orders",
   "sales_orders",
   "section_break_packing_detail",
@@ -18,6 +20,10 @@
   "total_pack_qty",
   "column_break_pl4",
   "total_cbm",
+  "column_break_pl5",
+  "total_net_weight",
+  "column_break_pl6",
+  "total_gross_weight",
   "amended_from"
  ],
  "fields": [
@@ -81,10 +87,31 @@
   },
   {
    "default": "0",
-   "description": "Sum of CBM (Packing Detail)",
    "fieldname": "total_cbm",
    "fieldtype": "Float",
    "label": "Total CBM",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_pl5",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "total_net_weight",
+   "fieldtype": "Float",
+   "label": "Total Net Weight",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_pl6",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "total_gross_weight",
+   "fieldtype": "Float",
+   "label": "Total Gross Weight",
    "read_only": 1
   },
   {
@@ -96,12 +123,21 @@
    "print_hide": 1,
    "read_only": 1,
    "search_index": 1
+  },
+  {
+   "fieldname": "column_break_vpibl",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "invoice_no",
+   "fieldtype": "Data",
+   "label": "Invoice No"
   }
  ],
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-08-27 00:00:00.000000",
+ "modified": "2026-08-28 21:56:25.358902",
  "modified_by": "Administrator",
  "module": "Cut To Pack",
  "name": "Multi Packing List",

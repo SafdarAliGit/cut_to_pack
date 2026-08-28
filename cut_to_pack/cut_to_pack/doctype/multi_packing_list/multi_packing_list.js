@@ -2,6 +2,11 @@
 // For license information, please see license.txt
 
 frappe.ui.form.on("Multi Packing List", {
+	refresh(frm) {
+		frm.set_query("prepack", "packing_detail", () => {
+			return { filters: { packing: 1 } };
+		});
+	},
 	sales_orders_remove(frm) {
 		sync_items(frm);
 	}
@@ -30,6 +35,9 @@ frappe.ui.form.on("Multi Packing Detail", {
 		calculate_row(frm, cdt, cdn);
 	},
 	weight_per_ctn(frm, cdt, cdn) {
+		calculate_row(frm, cdt, cdn);
+	},
+	gross_weight_per_ctn(frm, cdt, cdn) {
 		calculate_row(frm, cdt, cdn);
 	},
 	length_cm(frm, cdt, cdn) {
@@ -111,6 +119,12 @@ function calculate_row(frm, cdt, cdn) {
 	const short_excess_percentage = flt(row.qty) ? (pack_qty / flt(row.qty)) * 100 : 0;
 	frappe.model.set_value(cdt, cdn, "short_excess_percentage", short_excess_percentage);
 
+	const net_weight_total_ctn = flt(row.no_of_ctn) * flt(row.weight_per_ctn);
+	frappe.model.set_value(cdt, cdn, "net_weight_total_ctn", net_weight_total_ctn);
+
+	const gross_weight_total_ctn = flt(row.no_of_ctn) * flt(row.gross_weight_per_ctn);
+	frappe.model.set_value(cdt, cdn, "gross_weight_total_ctn", gross_weight_total_ctn);
+
 	const net_weight = flt(row.weight_per_pcs) * pack_qty;
 	frappe.model.set_value(cdt, cdn, "net_weight", net_weight);
 
@@ -129,14 +143,20 @@ function calculate_totals(frm) {
 	let total_ctn = 0;
 	let total_pack_qty = 0;
 	let total_cbm = 0;
+	let total_net_weight = 0;
+	let total_gross_weight = 0;
 
 	(frm.doc.packing_detail || []).forEach((row) => {
 		total_ctn += flt(row.no_of_ctn) + flt(row.loose_ctn);
 		total_pack_qty += flt(row.pack_qty);
 		total_cbm += flt(row.cbm);
+		total_net_weight += flt(row.net_weight_total_ctn);
+		total_gross_weight += flt(row.gross_weight_total_ctn);
 	});
 
 	frm.set_value("total_ctn", total_ctn);
 	frm.set_value("total_pack_qty", total_pack_qty);
 	frm.set_value("total_cbm", total_cbm);
+	frm.set_value("total_net_weight", total_net_weight);
+	frm.set_value("total_gross_weight", total_gross_weight);
 }
