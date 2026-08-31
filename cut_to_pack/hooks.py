@@ -16,6 +16,8 @@ doc_events = {
     },
      "Delivery Note": {
         "validate": "cut_to_pack.cut_to_pack.overrides.update_delivery_note_totals.update_delivery_note_totals",
+        "on_submit": "cut_to_pack.cut_to_pack.overrides.update_packing_list_status.on_submit",
+        "on_cancel": "cut_to_pack.cut_to_pack.overrides.update_packing_list_status.on_cancel",
     },
     "Purchase Receipt": {
         "validate": "cut_to_pack.cut_to_pack.overrides.update_raw_material_consumption.update_raw_material_consumption",
@@ -28,6 +30,7 @@ doctype_js = {
     "Price List": "public/js/price_list.js",
     "Material Request": "public/js/material_request.js",
     "Purchase Receipt": "public/js/purchase_receipt.js",
+    "Delivery Note": "public/js/delivery_note.js",
 }
 
 

@@ -8,6 +8,7 @@
  "engine": "InnoDB",
  "field_order": [
   "date",
+  "status",
   "sales_order",
   "article",
   "column_break_pl1",
@@ -17,6 +18,7 @@
   "column_break_pl2",
   "sales_order_date",
   "sales_order_qty",
+  "customer",
   "section_break_packing_detail",
   "packing_detail",
   "section_break_summary",
@@ -35,6 +37,17 @@
    "in_list_view": 1,
    "label": "Date",
    "reqd": 1
+  },
+  {
+   "default": "Not Delivered",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "no_copy": 1,
+   "options": "Not Delivered\nDelivered",
+   "read_only": 1
   },
   {
    "fieldname": "sales_order",
@@ -152,12 +165,19 @@
    "print_hide": 1,
    "read_only": 1,
    "search_index": 1
+  },
+  {
+   "fetch_from": "sales_order.customer",
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "label": "Customer",
+   "options": "Customer"
   }
  ],
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-08-19 16:30:54.112173",
+ "modified": "2026-08-31 19:00:03.419844",
  "modified_by": "Administrator",
  "module": "Cut To Pack",
  "name": "Packing List",

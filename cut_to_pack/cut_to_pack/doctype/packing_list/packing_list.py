@@ -4,6 +4,7 @@
 import frappe
 from frappe import _
 from frappe.model.document import Document
+from frappe.model.mapper import get_mapped_doc
 from frappe.utils import flt, cint
 
 
@@ -11,6 +12,9 @@ class PackingList(Document):
 	def validate(self):
 		self.calculate_packing_detail()
 		self.calculate_totals()
+
+		if not self.status:
+			self.status = "Not Delivered"
 
 	def calculate_packing_detail(self):
 		for row in self.packing_detail:
@@ -57,6 +61,48 @@ def get_items_from_sales_order(sales_order):
 			"qty": row.qty,
 			"rate": row.rate,
 			"packing_average": row.packing_average,
+			"sales_order": sales_order,
 		}
 		for row in rows
 	]
+
+
+@frappe.whitelist()
+def make_delivery_note(source_name, target_doc=None):
+	def set_missing_values(source, target):
+		target.run_method("set_missing_values")
+		target.run_method("set_po_nos")
+		target.run_method("calculate_taxes_and_totals")
+
+	def update_item(source, target, source_parent):
+		target.against_sales_order = source_parent.sales_order
+		target.custom_packing_list = source_parent.name
+
+	doc = get_mapped_doc(
+		"Packing List",
+		source_name,
+		{
+			"Packing List": {
+				"doctype": "Delivery Note",
+				"validation": {"docstatus": ["=", 1]},
+			},
+			"Packing Detail": {
+				"doctype": "Delivery Note Item",
+				"field_map": {
+					"article": "item_code",
+					"size": "custom_size",
+					"style": "custom_style",
+					"color": "custom_color",
+					"pack_qty": "qty",
+					"rate": "rate",
+					"sales_order_item": "so_detail",
+				},
+				"postprocess": update_item,
+				"condition": lambda d: d.article,
+			},
+		},
+		target_doc,
+		set_missing_values,
+	)
+
+	return doc
