@@ -33,5 +33,11 @@ frappe.ui.form.on("Delivery Note", {
 				__("Get Items From")
 			);
 		}
+
+		// Remove "Pick List" from "Get Items From" if any app has added it there.
+		// Deferred so it runs after every other app's refresh handler has had a chance to add it.
+		setTimeout(() => {
+			frm.remove_custom_button(__("Pick List"), __("Get Items From"));
+		}, 0);
 	},
 });
