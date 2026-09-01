@@ -2,6 +2,17 @@
 // For license information, please see license.txt
 
 frappe.ui.form.on("Packing List", {
+	refresh(frm) {
+		frm.set_query("sales_order", function () {
+			return {
+				filters: {
+					docstatus: 1,
+					status: ["not in", ["Closed", "Completed"]],
+					company: frm.doc.company
+				}
+			};
+		});
+	},
 	sales_order(frm) {
 		if (!frm.doc.sales_order) {
 			frm.clear_table("packing_detail");
@@ -103,4 +114,24 @@ function calculate_totals(frm) {
 	frm.set_value("total_ctn", total_ctn);
 	frm.set_value("total_pack_qty", total_pack_qty);
 	frm.set_value("total_cbm", total_cbm);
+
+	calculate_carton_marking(frm);
+}
+
+function calculate_carton_marking(frm) {
+	let carton_counter = 0;
+
+	(frm.doc.packing_detail || []).forEach((row) => {
+		const no_of_ctn = cint(row.no_of_ctn);
+		let carton_no_marking = "";
+
+		if (no_of_ctn > 0) {
+			const start = carton_counter + 1;
+			const end = carton_counter + no_of_ctn;
+			carton_no_marking = start === end ? `${start}` : `${start}-${end}`;
+			carton_counter = end;
+		}
+
+		frappe.model.set_value(row.doctype, row.name, "carton_no_marking", carton_no_marking);
+	});
 }

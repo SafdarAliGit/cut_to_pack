@@ -80,7 +80,7 @@ def get_items_from_sales_orders(sales_orders):
 			"color": row.custom_color,
 			"qty": row.qty,
 			"rate": row.rate,
-			"packing_average": row.packing_average,
+			"packing_average": row.packing_average
 		}
 		for row in rows
 	]

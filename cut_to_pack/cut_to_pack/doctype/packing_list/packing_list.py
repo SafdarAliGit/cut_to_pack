@@ -17,12 +17,22 @@ class PackingList(Document):
 			self.status = "Not Delivered"
 
 	def calculate_packing_detail(self):
+		carton_counter = 0
 		for row in self.packing_detail:
 			row.pack_qty = cint(row.pcs_per_ctn) * cint(row.no_of_ctn) + cint(row.loose_pcs)
 			row.short_excess_percentage = (flt(row.pack_qty) / flt(row.qty) * 100) if flt(row.qty) else 0
 			row.net_weight = flt(row.weight_per_pcs) * flt(row.pack_qty)
 			row.ctn_weight = cint(row.no_of_ctn) * flt(row.weight_per_ctn)
 			row.gross_weight = flt(row.net_weight) + flt(row.ctn_weight)
+
+			no_of_ctn = cint(row.no_of_ctn)
+			if no_of_ctn > 0:
+				start = carton_counter + 1
+				end = carton_counter + no_of_ctn
+				row.carton_no_marking = str(start) if start == end else f"{start}-{end}"
+				carton_counter = end
+			else:
+				row.carton_no_marking = ""
 
 	def calculate_totals(self):
 		total_ctn = 0
@@ -96,6 +106,14 @@ def make_delivery_note(source_name, target_doc=None):
 					"pack_qty": "qty",
 					"rate": "rate",
 					"sales_order_item": "so_detail",
+					"no_of_ctn": "custom_total_carton",
+					"pcs_per_ctn": "custom_pcs_per_ctn",
+					"carton_no_marking": "custom_carton_no",
+					"weight_per_pcs": "weight_per_pcs",
+					"weight_per_ctn": "weight_per_ctn",
+					"net_weight": "net_weight",
+					"ctn_weight": "ctn_weight",
+					"gross_weight": "gross_weight",
 				},
 				"postprocess": update_item,
 				"condition": lambda d: d.article,

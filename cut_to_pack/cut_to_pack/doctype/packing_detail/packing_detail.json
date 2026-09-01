@@ -32,7 +32,8 @@
   "height_cm",
   "cbm",
   "packing_average",
-  "sales_order"
+  "sales_order",
+  "carton_no_marking"
  ],
  "fields": [
   {
@@ -242,12 +243,19 @@
    "in_list_view": 1,
    "label": "Sales Order",
    "options": "Sales Order"
+  },
+  {
+   "description": "Auto-generated cumulative range based on No Of CTN across rows",
+   "fieldname": "carton_no_marking",
+   "fieldtype": "Data",
+   "label": "Carton No Marking",
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-08-31 19:03:58.161719",
+ "modified": "2026-09-01 21:23:16.108434",
  "modified_by": "Administrator",
  "module": "Cut To Pack",
  "name": "Packing Detail",
