@@ -827,7 +827,7 @@
    "options": null
   },
   {
-   "fieldname": "custom_gross_weight",
+   "fieldname": "gross_weight",
    "fieldtype": "Float",
    "label": "Gross Weight",
    "options": null,
@@ -1036,7 +1036,7 @@
   "custom_b_qty_percent",
   "custom_b_qty",
   "custom_ab_qty",
-  "custom_gross_weight",
+  "gross_weight",
   "custom_total_gross_weight",
   "custom_carton_no",
   "custom_pcs_per_ctn",

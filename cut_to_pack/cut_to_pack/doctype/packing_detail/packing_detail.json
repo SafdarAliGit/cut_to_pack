@@ -16,6 +16,7 @@
   "pcs_per_ctn",
   "no_of_ctn",
   "loose_ctn",
+  "total_ctn",
   "loose_pcs",
   "pack_qty",
   "short_excess_percentage",
@@ -127,6 +128,14 @@
    "fieldtype": "Int",
    "in_list_view": 1,
    "label": "Loose CTN"
+  },
+  {
+   "description": "(No Of CTN) + (Loose CTN)",
+   "fieldname": "total_ctn",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Total CTN",
+   "read_only": 1
   },
   {
    "fieldname": "loose_pcs",

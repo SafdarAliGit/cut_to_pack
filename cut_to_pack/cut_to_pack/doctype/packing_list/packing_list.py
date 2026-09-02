@@ -21,6 +21,7 @@ class PackingList(Document):
 		for row in self.packing_detail:
 			row.pack_qty = cint(row.pcs_per_ctn) * cint(row.no_of_ctn) + cint(row.loose_pcs)
 			row.short_excess_percentage = (flt(row.pack_qty) / flt(row.qty) * 100) if flt(row.qty) else 0
+			row.total_ctn = flt(row.no_of_ctn) + flt(row.loose_ctn)
 			row.net_weight = flt(row.weight_per_pcs) * flt(row.pack_qty)
 			row.ctn_weight = cint(row.no_of_ctn) * flt(row.weight_per_ctn)
 			row.gross_weight = flt(row.net_weight) + flt(row.ctn_weight)
@@ -38,7 +39,7 @@ class PackingList(Document):
 		total_ctn = 0
 		total_pack_qty = 0
 		for row in self.packing_detail:
-			total_ctn += cint(row.no_of_ctn) + cint(row.loose_ctn)
+			total_ctn += flt(row.total_ctn)
 			total_pack_qty += cint(row.pack_qty)
 
 		self.total_ctn = total_ctn
@@ -107,6 +108,7 @@ def make_delivery_note(source_name, target_doc=None):
 					"rate": "rate",
 					"sales_order_item": "so_detail",
 					"no_of_ctn": "custom_total_carton",
+					"total_ctn": "total_ctn",
 					"pcs_per_ctn": "custom_pcs_per_ctn",
 					"carton_no_marking": "custom_carton_no",
 					"weight_per_pcs": "weight_per_pcs",

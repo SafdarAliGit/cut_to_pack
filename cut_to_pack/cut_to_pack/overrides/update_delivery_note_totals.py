@@ -7,7 +7,7 @@ def update_delivery_note_totals(doc, method=None):
     Hook: Delivery Note - validate / before_save
 
     For each row in `items`:
-        custom_total_gross_weight = qty * custom_gross_weight
+        custom_total_gross_weight = qty * gross_weight
         custom_total_carton       = qty * custom_pcs_per_ctn
 
     Then sums those across all rows and sets:
@@ -21,7 +21,7 @@ def update_delivery_note_totals(doc, method=None):
         qty = flt(item.qty)
 
         item.custom_total_gross_weight = flt(
-            qty * flt(item.custom_gross_weight),
+            qty * flt(item.gross_weight),
             item.precision("custom_total_gross_weight")
         )
 
@@ -31,7 +31,7 @@ def update_delivery_note_totals(doc, method=None):
         )
 
         item.custom_total_gross_weight = flt(
-            item.custom_total_carton * flt(item.custom_gross_weight),
+            item.custom_total_carton * flt(item.gross_weight),
             item.precision("custom_total_gross_weight")
         )
 

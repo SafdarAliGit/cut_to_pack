@@ -75,7 +75,7 @@ class CustomInvoice(SellingController):
 				flt(qty / pcs_per_ctn, item.precision("custom_total_carton")) if pcs_per_ctn else 0.0
 			)
 			item.custom_total_gross_weight = flt(
-				item.custom_total_carton * flt(item.custom_gross_weight),
+				item.custom_total_carton * flt(item.gross_weight),
 				item.precision("custom_total_gross_weight"),
 			)
 			item.custom_net_weight_per_carton = flt(
@@ -104,7 +104,7 @@ def make_custom_invoice_from_packing_list(source_name, target_doc=None):
 		target.rate = source.rate
 		target.custom_pcs_per_ctn = source.pcs_per_ctn
 		target.custom_total_carton = flt(source.no_of_ctn) + flt(source.loose_ctn)
-		target.custom_gross_weight = source.weight_per_pcs
+		target.gross_weight = source.weight_per_pcs
 		target.custom_net_weight_per_carton = source.net_weight
 		target.custom_total_gross_weight = source.gross_weight
 
