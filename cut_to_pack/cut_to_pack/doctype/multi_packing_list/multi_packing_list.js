@@ -119,6 +119,9 @@ function calculate_row(frm, cdt, cdn) {
 	const short_excess_percentage = flt(row.qty) ? (pack_qty / flt(row.qty)) * 100 : 0;
 	frappe.model.set_value(cdt, cdn, "short_excess_percentage", short_excess_percentage);
 
+	const total_ctn = flt(row.no_of_ctn) + flt(row.loose_ctn);
+	frappe.model.set_value(cdt, cdn, "total_ctn", total_ctn);
+
 	const net_weight_total_ctn = flt(row.no_of_ctn) * flt(row.weight_per_ctn);
 	frappe.model.set_value(cdt, cdn, "net_weight_total_ctn", net_weight_total_ctn);
 
@@ -159,4 +162,24 @@ function calculate_totals(frm) {
 	frm.set_value("total_cbm", total_cbm);
 	frm.set_value("total_net_weight", total_net_weight);
 	frm.set_value("total_gross_weight", total_gross_weight);
+
+	calculate_carton_marking(frm);
+}
+
+function calculate_carton_marking(frm) {
+	let carton_counter = 0;
+
+	(frm.doc.packing_detail || []).forEach((row) => {
+		const no_of_ctn = cint(row.no_of_ctn);
+		let carton_no_marking = "";
+
+		if (no_of_ctn > 0) {
+			const start = carton_counter + 1;
+			const end = carton_counter + no_of_ctn;
+			carton_no_marking = start === end ? `${start}` : `${start}-${end}`;
+			carton_counter = end;
+		}
+
+		frappe.model.set_value(row.doctype, row.name, "carton_no_marking", carton_no_marking);
+	});
 }

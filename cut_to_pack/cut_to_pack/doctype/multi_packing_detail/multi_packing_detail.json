@@ -18,6 +18,7 @@
   "pcs_per_ctn",
   "no_of_ctn",
   "loose_ctn",
+  "total_ctn",
   "loose_pcs",
   "pack_qty",
   "short_excess_percentage",
@@ -36,7 +37,8 @@
   "column_break_mpd4",
   "height_cm",
   "cbm",
-  "packing_average"
+  "packing_average",
+  "carton_no_marking"
  ],
  "fields": [
   {
@@ -146,6 +148,14 @@
    "fieldtype": "Int",
    "in_list_view": 1,
    "label": "Loose CTN"
+  },
+  {
+   "description": "(No Of CTN) + (Loose CTN)",
+   "fieldname": "total_ctn",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Total CTN",
+   "read_only": 1
   },
   {
    "fieldname": "loose_pcs",
@@ -275,12 +285,19 @@
    "fieldtype": "Int",
    "in_list_view": 1,
    "label": "Packing Average"
+  },
+  {
+   "description": "Auto-generated cumulative range based on No Of CTN across rows",
+   "fieldname": "carton_no_marking",
+   "fieldtype": "Data",
+   "label": "Carton No Marking",
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-09-01 21:36:35.186116",
+ "modified": "2026-09-04 00:00:00.000000",
  "modified_by": "Administrator",
  "module": "Cut To Pack",
  "name": "Multi Packing Detail",

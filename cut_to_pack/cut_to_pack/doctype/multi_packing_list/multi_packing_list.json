@@ -8,6 +8,7 @@
  "engine": "InnoDB",
  "field_order": [
   "date",
+  "status",
   "column_break_vpibl",
   "invoice_no",
   "section_break_sales_orders",
@@ -34,6 +35,17 @@
    "in_list_view": 1,
    "label": "Date",
    "reqd": 1
+  },
+  {
+   "default": "Not Delivered",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "no_copy": 1,
+   "options": "Not Delivered\nDelivered",
+   "read_only": 1
   },
   {
    "fieldname": "section_break_sales_orders",
@@ -137,7 +149,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-08-28 21:56:25.358902",
+ "modified": "2026-09-04 00:00:00.000000",
  "modified_by": "Administrator",
  "module": "Cut To Pack",
  "name": "Multi Packing List",
