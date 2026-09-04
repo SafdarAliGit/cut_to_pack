@@ -25,6 +25,9 @@ frappe.ui.form.on("Multi Packing Detail", {
 	no_of_ctn(frm, cdt, cdn) {
 		calculate_row(frm, cdt, cdn);
 	},
+	prepack(frm, cdt, cdn) {
+		calculate_row(frm, cdt, cdn);
+	},
 	loose_ctn(frm, cdt, cdn) {
 		calculate_totals(frm);
 	},
@@ -113,8 +116,40 @@ function append_items_for_sales_orders(frm, sales_orders_to_add) {
 function calculate_row(frm, cdt, cdn) {
 	const row = locals[cdt][cdn];
 
+	if (row.prepack) {
+		// Prepack rows share one no_of_ctn entered on a single row of the group;
+		// pack_qty for every row in the group is that shared no_of_ctn x each
+		// row's own packing_average, instead of the pcs_per_ctn based formula.
+		apply_prepack_group_pack_qty(frm, row.prepack);
+	} else {
+		set_pack_qty(frm, cdt, cdn);
+		calculate_dependent_fields(frm, cdt, cdn);
+	}
+
+	calculate_totals(frm);
+}
+
+function set_pack_qty(frm, cdt, cdn) {
+	const row = locals[cdt][cdn];
 	const pack_qty = flt(row.pcs_per_ctn) * (flt(row.no_of_ctn) + flt(row.loose_ctn)) + flt(row.loose_pcs);
 	frappe.model.set_value(cdt, cdn, "pack_qty", pack_qty);
+}
+
+function apply_prepack_group_pack_qty(frm, prepack) {
+	const group_rows = (frm.doc.packing_detail || []).filter((r) => r.prepack === prepack);
+	const source_row = group_rows.find((r) => flt(r.no_of_ctn));
+	const no_of_ctn_value = flt(source_row ? source_row.no_of_ctn : 0);
+
+	group_rows.forEach((r) => {
+		const pack_qty = no_of_ctn_value * flt(r.packing_average);
+		frappe.model.set_value(r.doctype, r.name, "pack_qty", pack_qty);
+		calculate_dependent_fields(frm, r.doctype, r.name);
+	});
+}
+
+function calculate_dependent_fields(frm, cdt, cdn) {
+	const row = locals[cdt][cdn];
+	const pack_qty = flt(row.pack_qty);
 
 	const short_excess_percentage = flt(row.qty) ? (pack_qty / flt(row.qty)) * 100 : 0;
 	frappe.model.set_value(cdt, cdn, "short_excess_percentage", short_excess_percentage);
@@ -138,8 +173,6 @@ function calculate_row(frm, cdt, cdn) {
 
 	const cbm = (flt(row.length_cm) * flt(row.width_cm) * flt(row.height_cm)) / 1000000;
 	frappe.model.set_value(cdt, cdn, "cbm", cbm);
-
-	calculate_totals(frm);
 }
 
 function calculate_totals(frm) {
