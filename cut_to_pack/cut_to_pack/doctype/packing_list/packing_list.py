@@ -88,6 +88,7 @@ def make_delivery_note(source_name, target_doc=None):
 	def update_item(source, target, source_parent):
 		target.against_sales_order = source_parent.sales_order
 		target.custom_packing_list = source_parent.name
+		target.total_ctn = flt(source.no_of_ctn) + flt(source.loose_ctn)
 
 	doc = get_mapped_doc(
 		"Packing List",
@@ -108,7 +109,6 @@ def make_delivery_note(source_name, target_doc=None):
 					"rate": "rate",
 					"sales_order_item": "so_detail",
 					"no_of_ctn": "custom_total_carton",
-					"total_ctn": "total_ctn",
 					"pcs_per_ctn": "custom_pcs_per_ctn",
 					"carton_no_marking": "custom_carton_no",
 					"weight_per_pcs": "weight_per_pcs",
