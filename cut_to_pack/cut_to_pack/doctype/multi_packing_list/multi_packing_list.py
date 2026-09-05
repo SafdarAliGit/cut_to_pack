@@ -28,39 +28,71 @@ class MultiPackingList(Document):
 			seen.add(row.sales_order)
 
 	def calculate_packing_detail(self):
+		"""Mirror of the client-side calculations in multi_packing_list.js so a
+		save (or an API/import write with no client script) produces the same
+		numbers the user saw in the grid."""
+		prepack_no_of_ctn = self.get_prepack_no_of_ctn()
 		carton_counter = 0
-		for row in self.packing_detail:
-			row.pack_qty = cint(row.pcs_per_ctn) * cint(row.no_of_ctn) + cint(row.loose_pcs)
-			row.short_excess_percentage = (flt(row.pack_qty) / flt(row.qty) * 100) if flt(row.qty) else 0
-			row.total_ctn = flt(row.no_of_ctn) + flt(row.loose_ctn)
-			row.net_weight = flt(row.weight_per_pcs) * flt(row.pack_qty)
-			row.ctn_weight = cint(row.no_of_ctn) * flt(row.weight_per_ctn)
-			row.gross_weight = flt(row.net_weight) + flt(row.ctn_weight)
-			row.net_weight_total_ctn = cint(row.no_of_ctn) * flt(row.weight_per_ctn)
-			row.gross_weight_total_ctn = cint(row.no_of_ctn) * flt(row.gross_weight_per_ctn)
 
-			no_of_ctn = cint(row.no_of_ctn)
-			if no_of_ctn > 0:
+		for row in self.packing_detail:
+			no_of_ctn = flt(row.no_of_ctn)
+			loose_ctn = flt(row.loose_ctn)
+
+			if row.prepack:
+				# Prepack rows share one no_of_ctn entered on a single row of the
+				# group; every row's pack_qty is that shared no_of_ctn x its own
+				# packing_average, instead of the pcs_per_ctn based formula.
+				row.pack_qty = flt(prepack_no_of_ctn.get(row.prepack)) * flt(row.packing_average)
+			else:
+				row.pack_qty = flt(row.pcs_per_ctn) * (no_of_ctn + loose_ctn) + flt(row.loose_pcs)
+
+			row.short_excess_percentage = (flt(row.pack_qty) / flt(row.qty) * 100) if flt(row.qty) else 0
+			row.total_ctn = no_of_ctn + loose_ctn
+			row.net_weight_total_ctn = no_of_ctn * flt(row.weight_per_ctn)
+			row.gross_weight_total_ctn = no_of_ctn * flt(row.gross_weight_per_ctn)
+			row.net_weight = flt(row.weight_per_pcs) * flt(row.pack_qty)
+			row.ctn_weight = (no_of_ctn + loose_ctn) * flt(row.weight_per_ctn)
+			row.gross_weight = flt(row.net_weight) + flt(row.ctn_weight)
+			row.cbm = (flt(row.length_cm) * flt(row.width_cm) * flt(row.height_cm)) / 1000000
+
+			ctn_count = cint(row.no_of_ctn)
+			if ctn_count > 0:
 				start = carton_counter + 1
-				end = carton_counter + no_of_ctn
+				end = carton_counter + ctn_count
 				row.carton_no_marking = str(start) if start == end else f"{start}-{end}"
 				carton_counter = end
 			else:
 				row.carton_no_marking = ""
 
+	def get_prepack_no_of_ctn(self):
+		"""For each prepack, the single no_of_ctn shared by the whole group -
+		taken from the first row of the group that carries a non-zero value."""
+		shared = {}
+		for row in self.packing_detail:
+			if not row.prepack or shared.get(row.prepack):
+				continue
+			if flt(row.no_of_ctn):
+				shared[row.prepack] = flt(row.no_of_ctn)
+
+		return shared
+
 	def calculate_totals(self):
 		total_ctn = 0
 		total_pack_qty = 0
+		total_cbm = 0
 		total_net_weight = 0
 		total_gross_weight = 0
+
 		for row in self.packing_detail:
-			total_ctn += cint(row.no_of_ctn) + cint(row.loose_ctn)
-			total_pack_qty += cint(row.pack_qty)
+			total_ctn += flt(row.no_of_ctn) + flt(row.loose_ctn)
+			total_pack_qty += flt(row.pack_qty)
+			total_cbm += flt(row.cbm)
 			total_net_weight += flt(row.net_weight_total_ctn)
 			total_gross_weight += flt(row.gross_weight_total_ctn)
 
 		self.total_ctn = total_ctn
 		self.total_pack_qty = total_pack_qty
+		self.total_cbm = total_cbm
 		self.total_net_weight = total_net_weight
 		self.total_gross_weight = total_gross_weight
 
