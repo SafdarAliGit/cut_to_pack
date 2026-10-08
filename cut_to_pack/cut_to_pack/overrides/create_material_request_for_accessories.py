@@ -183,7 +183,7 @@ def create_material_request_for_accessories(sales_order, schedule_date):
         for acc in size_sensitive_items:
             mr.append("items", {
                 "item_code":     acc["item_code"],
-                "qty":           float(acc["qty"],5),
+                "qty":           acc["qty"],
                 "custom_size":   acc["custom_size"],
                 "custom_ean":    acc["custom_ean"],
                 "schedule_date": schedule_date,
@@ -198,7 +198,7 @@ def create_material_request_for_accessories(sales_order, schedule_date):
         for acc in custom_size_items:
             mr.append("items", {
                 "item_code":     acc["item_code"],
-                "qty":           float(acc["qty"],5),
+                "qty":           acc["qty"],
                 "custom_size":   acc["custom_size"],
                 "custom_ean":    acc["custom_ean"],
                 "schedule_date": schedule_date,
