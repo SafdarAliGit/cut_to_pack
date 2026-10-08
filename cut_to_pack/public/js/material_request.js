@@ -200,10 +200,10 @@ function show_po_summary_dialog(data) {
 const MR_ITEMS_CHILD_TABLE = 'items'; // standard Material Request child table
 
 async function fetch_rates_for_all_rows(frm) {
-    console.log('=== fetch_rates_for_all_rows STARTED ===');
+    // console.log('=== fetch_rates_for_all_rows STARTED ===');
 
     let rows = frm.doc[MR_ITEMS_CHILD_TABLE] || [];
-    console.log('Total rows in table:', rows.length);
+    // console.log('Total rows in table:', rows.length);
 
     if (rows.length === 0) {
         frappe.msgprint(__('No items found in the Items table.'));
@@ -214,10 +214,10 @@ async function fetch_rates_for_all_rows(frm) {
     let updated_count = 0;
 
     for (let row of rows) {
-        console.log('--- Processing row', row.idx, '| item_code:', JSON.stringify(row.item_code));
+        // console.log('--- Processing row', row.idx, '| item_code:', JSON.stringify(row.item_code));
 
         if (!row.item_code) {
-            console.log('  SKIPPED: no item_code');
+            // console.log('  SKIPPED: no item_code');
             continue;
         }
 
@@ -228,34 +228,34 @@ async function fetch_rates_for_all_rows(frm) {
             limit: 1
         });
 
-        console.log('  Item Price query result:', result);
+        // console.log('  Item Price query result:', result);
 
         let rate = result && result.length > 0 ? result[0].price_list_rate : null;
         let price_list = result && result.length > 0 ? result[0].price_list : null;
 
         if (!rate) {
-            console.log('  NO RATE FOUND for this item — skipping');
+            // console.log('  NO RATE FOUND for this item — skipping');
             no_rate_found.push(`Row ${row.idx} (${row.item_code})`);
             continue;
         }
 
-        console.log('  Setting rate =', rate, '| price_list =', price_list);
+        // console.log('  Setting rate =', rate, '| price_list =', price_list);
 
         let rate_result = await frappe.model.set_value(row.doctype, row.name, 'rate', flt(rate));
-        console.log('  set_value(rate) result:', rate_result);
+        // console.log('  set_value(rate) result:', rate_result);
 
         let pl_result = await frappe.model.set_value(row.doctype, row.name, 'custom_price_list', price_list);
-        console.log('  set_value(custom_price_list) result:', pl_result);
+        // console.log('  set_value(custom_price_list) result:', pl_result);
 
-        console.log('  Row state AFTER set_value — rate:', row.rate, '| custom_price_list:', row.custom_price_list);
+        // console.log('  Row state AFTER set_value — rate:', row.rate, '| custom_price_list:', row.custom_price_list);
 
         updated_count++;
     }
 
     frm.refresh_field(MR_ITEMS_CHILD_TABLE);
 
-    console.log('=== fetch_rates_for_all_rows FINISHED ===');
-    console.log('updated_count:', updated_count, '| no_rate_found:', no_rate_found);
+    // console.log('=== fetch_rates_for_all_rows FINISHED ===');
+    // console.log('updated_count:', updated_count, '| no_rate_found:', no_rate_found);
 
     let msg = __('{0} row(s) updated with the latest fetched rate.', [updated_count]);
     if (no_rate_found.length > 0) {
