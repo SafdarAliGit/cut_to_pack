@@ -55,7 +55,7 @@ def create_material_request_for_accessories(sales_order, schedule_date):
     # ── 3. Loop through SO items ─────────────────────────────────────────────
     for item in so.items:
         article_no = item.item_code
-        so_qty     = flt(item.qty)
+        so_qty     = flt(item.qty,5)
         custom_size = item.custom_size
         custom_ean = item.custom_ean
 
