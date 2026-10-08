@@ -55,7 +55,7 @@ def create_material_request_for_accessories(sales_order, schedule_date):
     # ── 3. Loop through SO items ─────────────────────────────────────────────
     for item in so.items:
         article_no = item.item_code
-        so_qty     = flt(item.qty,5)
+        so_qty     = flt(item.qty)
         custom_size = item.custom_size
         custom_ean = item.custom_ean
 
@@ -99,7 +99,7 @@ def create_material_request_for_accessories(sales_order, schedule_date):
 
         # ── 6. Multiply qty and apply grouping logic ─────────────────────────
         for acc in accessory_items:
-            raw_qty   = flt(acc.qty) * so_qty
+            raw_qty   = flt(acc.qty,5) * so_qty
             excess    = flt(acc.excess_percentage)
             total_qty = raw_qty + (raw_qty * excess / 100) if excess > 0 else raw_qty
 
