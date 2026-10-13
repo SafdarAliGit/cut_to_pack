@@ -1,6 +1,7 @@
 import frappe
 from frappe import _
 from frappe.utils import nowdate
+from erpnext.controllers.accounts_controller import get_taxes_and_charges
 
 
 @frappe.whitelist()
@@ -145,6 +146,7 @@ def create_po_from_material_request(material_request):
         		})
 	
 		po.set_missing_values()
+		set_taxes_from_supplier_tax_category(po)
 		po.flags.ignore_permissions = True
 		po.insert()
 
@@ -164,3 +166,32 @@ def get_excess_percentage(item_code):
 	if excess_percentage is None:
 		excess_percentage = 0
 	return excess_percentage
+
+
+def set_taxes_from_supplier_tax_category(po):
+	"""
+	Fill the PO's Taxes and Charges table from the Purchase Taxes and Charges
+	Template linked to the Supplier's Tax Category. If the Supplier has no Tax
+	Category, or no matching template exists, the PO is left without taxes.
+	"""
+	po.tax_category = None
+	po.taxes_and_charges = None
+	po.set("taxes", [])
+
+	tax_category = frappe.db.get_value("Supplier", po.supplier, "tax_category")
+	if not tax_category:
+		return
+
+	template = frappe.db.get_value(
+		"Purchase Taxes and Charges Template",
+		{"tax_category": tax_category, "company": po.company, "disabled": 0},
+		"name",
+		order_by="is_default desc, modified desc",
+	)
+	if not template:
+		return
+
+	po.tax_category = tax_category
+	po.taxes_and_charges = template
+	for tax in get_taxes_and_charges("Purchase Taxes and Charges Template", template) or []:
+		po.append("taxes", tax)
