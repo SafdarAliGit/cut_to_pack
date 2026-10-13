@@ -3,15 +3,21 @@ from frappe import _
 from frappe.utils import nowdate
 from erpnext.controllers.accounts_controller import get_taxes_and_charges
 
+# Request types where the supplier is picked in a popup on "Create PO".
+SERVICE_REQUEST_TYPES = ("Knitting Services", "Dyeing Services")
+
 
 @frappe.whitelist()
-def create_po_from_material_request(material_request):
+def create_po_from_material_request(material_request, supplier=None):
 	"""
 	Creates one Purchase Order per unique supplier (custom_price_list)
 	from the items child table of a Material Request.
 
 	Args:
 		material_request (str): Name of the Material Request document.
+		supplier (str, optional): For Knitting / Dyeing Services, the supplier
+			chosen in the popup. It is written to custom_price_list on every
+			item row before the POs are created.
 
 	Returns:
 		dict: {
@@ -38,6 +44,11 @@ def create_po_from_material_request(material_request):
 
 	if mr_doc.docstatus != 1:
 		frappe.throw(_("Material Request {0} must be submitted before creating Purchase Orders.").format(material_request))
+
+	if mr_doc.custom_request_for in SERVICE_REQUEST_TYPES:
+		if not supplier:
+			frappe.throw(_("Please select a Supplier for {0}.").format(mr_doc.custom_request_for))
+		set_supplier_on_items(mr_doc, supplier)
 
 	# ── 1. Group items by supplier ────────────────────────────────────────────
 	supplier_items_map = {}   # { supplier_name: [item_row, ...] }
@@ -161,6 +172,20 @@ def create_po_from_material_request(material_request):
 		"skipped_items": skipped_count,
 	}
 
+def set_supplier_on_items(mr_doc, supplier):
+	"""Validate the popup supplier and write it to custom_price_list on all MR items."""
+	disabled = frappe.db.get_value("Supplier", supplier, "disabled")
+
+	if disabled is None:
+		frappe.throw(_("Supplier {0} does not exist.").format(supplier))
+	if disabled:
+		frappe.throw(_("Supplier {0} is disabled.").format(supplier))
+
+	for item in mr_doc.items:
+		item.custom_price_list = supplier
+		item.db_set("custom_price_list", supplier, update_modified=False)
+
+
 def get_excess_percentage(item_code):
 	excess_percentage = frappe.db.get_value("Item", item_code, "custom_excess_percentage")
 	if excess_percentage is None:
@@ -170,9 +195,10 @@ def get_excess_percentage(item_code):
 
 def set_taxes_from_supplier_tax_category(po):
 	"""
-	Fill the PO's Taxes and Charges table from the Purchase Taxes and Charges
-	Template linked to the Supplier's Tax Category. If the Supplier has no Tax
-	Category, or no matching template exists, the PO is left without taxes.
+	Copy the Supplier's Tax Category to the PO and fill the Taxes and Charges
+	table from the Purchase Taxes and Charges Template linked to that category.
+	If the Supplier has no Tax Category the PO is left without taxes; if no
+	matching template exists, only the Tax Category is set.
 	"""
 	po.tax_category = None
 	po.taxes_and_charges = None
@@ -181,6 +207,8 @@ def set_taxes_from_supplier_tax_category(po):
 	tax_category = frappe.db.get_value("Supplier", po.supplier, "tax_category")
 	if not tax_category:
 		return
+
+	po.tax_category = tax_category
 
 	template = frappe.db.get_value(
 		"Purchase Taxes and Charges Template",
@@ -191,7 +219,6 @@ def set_taxes_from_supplier_tax_category(po):
 	if not template:
 		return
 
-	po.tax_category = tax_category
 	po.taxes_and_charges = template
 	for tax in get_taxes_and_charges("Purchase Taxes and Charges Template", template) or []:
 		po.append("taxes", tax)

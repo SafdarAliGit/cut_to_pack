@@ -32,8 +32,18 @@ frappe.ui.form.on("Material Request", {
 });
 
 
+// Request types where the supplier is picked in a popup (keep in sync with the Python side).
+const MR_SERVICE_REQUEST_TYPES = ["Knitting Services", "Dyeing Services"];
+
+
 // ── Main handler ─────────────────────────────────────────────────────────────
 async function mr_create_po_clicked(frm) {
+
+	// Knitting / Dyeing Services: pick one supplier for all rows in a popup
+	if (MR_SERVICE_REQUEST_TYPES.includes(frm.doc.custom_request_for)) {
+		mr_select_service_supplier(frm);
+		return;
+	}
 
 	// 1. Gather rows missing a supplier
 	const all_items   = frm.doc.items || [];
@@ -72,13 +82,50 @@ async function mr_create_po_clicked(frm) {
 	}
 
 	// 3. Call the whitelisted Python method
+	await mr_create_po(frm);
+}
+
+
+// ── Supplier popup for Knitting / Dyeing Services ────────────────────────────
+function mr_select_service_supplier(frm) {
+	// Pre-fill when every row already shares the same supplier
+	const existing = [...new Set((frm.doc.items || []).map(r => (r.custom_price_list || "").trim()))];
+	const default_supplier = existing.length === 1 ? existing[0] : "";
+
+	const d = new frappe.ui.Dialog({
+		title:  __("Select Supplier for {0}", [frm.doc.custom_request_for]),
+		fields: [
+			{
+				fieldtype: "Link",
+				fieldname: "supplier",
+				label:     __("Supplier"),
+				options:   "Supplier",
+				reqd:      1,
+				default:   default_supplier,
+				description: __("Will be set on all {0} item row(s).", [(frm.doc.items || []).length]),
+				get_query: () => ({ filters: { disabled: 0 } }),
+			},
+		],
+		primary_action_label: __("Create PO"),
+		async primary_action(values) {
+			d.hide();
+			await mr_create_po(frm, values.supplier);
+		},
+	});
+
+	d.show();
+}
+
+
+// ── Server call + summary ────────────────────────────────────────────────────
+async function mr_create_po(frm, supplier) {
 	frappe.dom.freeze(__("Creating Purchase Orders…"));
 
 	let result;
 	try {
 		result = await frappe.call({
 			method: "cut_to_pack.cut_to_pack.overrides.create_po_from_material_request.create_po_from_material_request",
-			args:   { material_request: frm.doc.name },
+			args:   { material_request: frm.doc.name, supplier: supplier || null },
 			freeze: false,   // we're handling freeze manually
 		});
 	} catch (err) {
@@ -91,6 +138,9 @@ async function mr_create_po_clicked(frm) {
 
 	const data = result && result.message;
 	if (!data) return;
+
+	// Supplier was written to the item rows on the server
+	if (supplier) frm.reload_doc();
 
 	// 4. Build summary dialog
 	show_po_summary_dialog(data);
