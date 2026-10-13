@@ -210,15 +210,35 @@ def set_taxes_from_supplier_tax_category(po):
 
 	po.tax_category = tax_category
 
-	template = frappe.db.get_value(
-		"Purchase Taxes and Charges Template",
-		{"tax_category": tax_category, "company": po.company, "disabled": 0},
-		"name",
-		order_by="is_default desc, modified desc",
-	)
+	template = get_purchase_tax_template(tax_category, po.company)
 	if not template:
 		return
 
 	po.taxes_and_charges = template
 	for tax in get_taxes_and_charges("Purchase Taxes and Charges Template", template) or []:
 		po.append("taxes", tax)
+
+
+def get_purchase_tax_template(tax_category, company):
+	"""
+	Pick the Purchase Taxes and Charges Template for a Tax Category:
+	1. an enabled template of the company linked to that Tax Category,
+	2. else the company's default template,
+	3. else the company's only enabled template, if there is exactly one.
+	"""
+	doctype = "Purchase Taxes and Charges Template"
+	filters = {"company": company, "disabled": 0}
+
+	template = frappe.db.get_value(
+		doctype, {**filters, "tax_category": tax_category}, "name",
+		order_by="is_default desc, modified desc",
+	)
+	if template:
+		return template
+
+	template = frappe.db.get_value(doctype, {**filters, "is_default": 1}, "name")
+	if template:
+		return template
+
+	templates = frappe.get_all(doctype, filters=filters, pluck="name", limit=2)
+	return templates[0] if len(templates) == 1 else None
