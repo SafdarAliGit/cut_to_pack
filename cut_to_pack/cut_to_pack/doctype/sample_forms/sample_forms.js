@@ -10,5 +10,27 @@ frappe.ui.form.on('Sample Forms', {
 				}
 			};
 		});
+	},
+	customer: function(frm) {
+		set_target_date(frm);
+	},
+	sample_type: function(frm) {
+		set_target_date(frm);
 	}
 });
+
+function set_target_date(frm) {
+	if (!frm.doc.customer || !frm.doc.sample_type) return;
+
+	frappe.call({
+		method: "cut_to_pack.cut_to_pack.doctype.sample_forms.sample_forms.get_routing_days",
+		args: {
+			customer: frm.doc.customer,
+			sample_type: frm.doc.sample_type
+		},
+		callback: function(r) {
+			if (r.message === null || r.message === undefined) return;
+			frm.set_value("target_date", frappe.datetime.add_days(frappe.datetime.get_today(), r.message));
+		}
+	});
+}
