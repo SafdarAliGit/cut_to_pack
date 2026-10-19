@@ -10,8 +10,19 @@ frappe.ui.form.on('Sample Forms', {
 				}
 			};
 		});
+		frm.set_query("sample_type", function() {
+			return {
+				query: "cut_to_pack.cut_to_pack.doctype.sample_forms.sample_forms.get_sample_types",
+				filters: {
+					"customer": frm.doc.customer
+				}
+			};
+		});
 	},
 	customer: function(frm) {
+		if (frm.doc.sample_type) {
+			frm.set_value("sample_type", "");
+		}
 		set_target_date(frm);
 	},
 	sample_type: function(frm) {
