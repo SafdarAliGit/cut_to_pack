@@ -9,13 +9,18 @@
   "target_ready_date",
   "file_rcv_dt",
   "fabric_rcv_dt",
+  "fabric_rcv_qty",
   "column_break_1",
   "cutting_dt",
+  "cutting_qty",
   "sent_to_embellishment",
+  "embellishment_qty",
   "recv_from_embellishment",
   "column_break_2",
   "sewing_dt",
+  "sewing_qty",
   "pattern_ready_date",
+  "pattern_ready_qty",
   "status",
   "pd_comments"
  ],
@@ -87,12 +92,42 @@
    "fieldname": "pd_comments",
    "fieldtype": "Small Text",
    "label": "P.D Comments"
+  },
+  {
+   "default": "0",
+   "fieldname": "fabric_rcv_qty",
+   "fieldtype": "Int",
+   "label": "Fabric Rcv Qty"
+  },
+  {
+   "default": "0",
+   "fieldname": "cutting_qty",
+   "fieldtype": "Int",
+   "label": "Cutting Qty"
+  },
+  {
+   "default": "0",
+   "fieldname": "embellishment_qty",
+   "fieldtype": "Int",
+   "label": "Embellishment Qty"
+  },
+  {
+   "default": "0",
+   "fieldname": "pattern_ready_qty",
+   "fieldtype": "Int",
+   "label": "Pattern Ready Qty"
+  },
+  {
+   "default": "0",
+   "fieldname": "sewing_qty",
+   "fieldtype": "Int",
+   "label": "Sewing Qty"
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-08-23 10:00:00.000000",
+ "modified": "2026-10-21 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Cut To Pack",
  "name": "Sample Forms Item",
