@@ -13,6 +13,14 @@ frappe.ui.form.on('Sample Forms', {
 				}
 			};
 		});
+		frm.set_query("sales_order", function() {
+			return {
+				filters: {
+					"customer": frm.doc.customer,
+					"docstatus": 1
+				}
+			};
+		});
 		frm.set_query("sample_type", function() {
 			return {
 				query: "cut_to_pack.cut_to_pack.doctype.sample_forms.sample_forms.get_sample_types",
@@ -116,7 +124,8 @@ function set_target_date(frm) {
 		},
 		callback: function(r) {
 			if (r.message === null || r.message === undefined) return;
-			frm.set_value("target_date", frappe.datetime.add_days(frappe.datetime.get_today(), r.message));
+			frm.set_value("target_date", frappe.datetime.add_days(frappe.datetime.get_today(), r.message.days));
+			frm.set_value("qty", r.message.qty);
 		}
 	});
 }

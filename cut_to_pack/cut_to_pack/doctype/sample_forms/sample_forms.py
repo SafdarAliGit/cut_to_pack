@@ -189,7 +189,8 @@ def copy_sample_form(source, sample_type, with_items):
 		doc.sample_forms_item = []
 
 	days = get_routing_days(doc.customer, sample_type)
-	doc.target_date = add_days(nowdate(), days) if days is not None else None
+	doc.target_date = add_days(nowdate(), days.days) if days is not None else None
+	doc.qty = days.qty if days is not None else None
 
 	# copy_doc only sets __islocal; without __unsaved the desk treats the form as clean and refuses to save
 	doc.set("__unsaved", 1)
@@ -206,7 +207,8 @@ def get_routing_days(customer, sample_type):
 	return frappe.db.get_value(
 		"Sample Routing Item",
 		{"parenttype": "Sample Routing", "parent": routing, "sample_type": sample_type},
-		"days",
+		["days", "qty"],
+		as_dict=True,
 	)
 
 

@@ -28,6 +28,7 @@
   "size",
   "size_range",
   "qty",
+  "sales_order",
   "section_break_1",
   "sample_forms_item",
   "amended_from"
@@ -188,13 +189,19 @@
    "print_hide": 1,
    "read_only": 1,
    "search_index": 1
+  },
+  {
+   "fieldname": "sales_order",
+   "fieldtype": "Link",
+   "label": "Sales Order",
+   "options": "Sales Order"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-10-21 22:46:55.740527",
+ "modified": "2026-10-22 21:31:05.164707",
  "modified_by": "Administrator",
  "module": "Cut To Pack",
  "name": "Sample Forms",
