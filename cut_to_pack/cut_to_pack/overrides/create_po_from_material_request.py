@@ -1,6 +1,6 @@
 import frappe
 from frappe import _
-from frappe.utils import nowdate
+from frappe.utils import flt, nowdate
 from erpnext.controllers.accounts_controller import get_taxes_and_charges
 
 # Request types where the supplier is picked in a popup on "Create PO".
@@ -22,24 +22,14 @@ def create_po_from_material_request(material_request, supplier=None):
 	Returns:
 		dict: {
 			"created": [{"po_name": str, "supplier": str, "items_count": int}],
-			"skipped_items": int   # rows where custom_price_list was blank
+			"skipped_items": int,        # rows where custom_price_list was blank
+			"fully_ordered_items": int,  # rows with no qty left to order
 		}
+
+	Several POs can be made from one Material Request. Each new PO only takes
+	the qty not yet on another (draft or submitted, not cancelled) PO, so the
+	MR item links stay in place and ERPNext's over-order check is not hit.
 	"""
-	existing_po = frappe.db.get_value(
-		"Purchase Order",
-		{
-			"custom_material_request": material_request,
-			"docstatus": ["!=", 2],
-		},
-		"name",
-	)
-
-	if existing_po:
-		frappe.throw(
-			_("A Purchase Order <b>{0}</b> already exists for this Material Request. "
-			"Cancel it before creating a new one.").format(existing_po)
-		)
-
 	mr_doc = frappe.get_doc("Material Request", material_request)
 
 	if mr_doc.docstatus != 1:
@@ -51,8 +41,10 @@ def create_po_from_material_request(material_request, supplier=None):
 		set_supplier_on_items(mr_doc, supplier)
 
 	# ── 1. Group items by supplier ────────────────────────────────────────────
-	supplier_items_map = {}   # { supplier_name: [item_row, ...] }
+	supplier_items_map = {}   # { supplier_name: [(item_row, remaining_qty), ...] }
 	skipped_count = 0
+	fully_ordered_count = 0
+	ordered_stock_qty = get_ordered_stock_qty(material_request)
 
 	for item in mr_doc.items:
 		supplier = (item.get("custom_price_list") or "").strip()
@@ -61,9 +53,19 @@ def create_po_from_material_request(material_request, supplier=None):
 			skipped_count += 1
 			continue
 
-		supplier_items_map.setdefault(supplier, []).append(item)
+		remaining_qty = get_remaining_qty(item, ordered_stock_qty.get(item.name, 0))
+		if remaining_qty <= 0:
+			fully_ordered_count += 1
+			continue
+
+		supplier_items_map.setdefault(supplier, []).append((item, remaining_qty))
 
 	if not supplier_items_map:
+		if fully_ordered_count:
+			frappe.throw(
+				_("All items of Material Request {0} are already on Purchase Orders. "
+				  "Nothing is left to order.").format(material_request)
+			)
 		frappe.throw(
 			_("No items with a valid Supplier found. Please fill 'Supplier Name' on the items before creating POs.")
 		)
@@ -107,14 +109,14 @@ def create_po_from_material_request(material_request, supplier=None):
 		po.custom_request_for = mr_doc.custom_request_for
 		dyed_fabric = ""
 
-		for item_row in items:
+		for item_row, remaining_qty in items:
 			if mr_doc.custom_request_for == "Dyeing Services":
 				dyed_fabric = frappe.db.get_value("Item", item_row.custom_fabric_item, "custom_dyed_fabric") or ""
 			po_item = po.append("items", {})
 			po_item.item_code          = item_row.item_code
 			po_item.item_name          = item_row.item_name
 			po_item.description        = item_row.description
-			po_item.qty                = item_row.qty
+			po_item.qty                = remaining_qty
 			po_item.uom                = item_row.uom
 			po_item.stock_uom          = item_row.stock_uom or item_row.uom
 			po_item.conversion_factor  = item_row.conversion_factor or 1
@@ -168,9 +170,43 @@ def create_po_from_material_request(material_request, supplier=None):
 		})
 
 	return {
-		"created":       created_pos,
-		"skipped_items": skipped_count,
+		"created":             created_pos,
+		"skipped_items":       skipped_count,
+		"fully_ordered_items": fully_ordered_count,
 	}
+
+
+def get_ordered_stock_qty(material_request):
+	"""
+	Stock qty already on Purchase Orders for each Material Request Item,
+	counting draft and submitted POs (cancelled ones are ignored).
+
+	Returns:
+		dict: { material_request_item: stock_qty }
+	"""
+	rows = frappe.db.sql(
+		"""
+		SELECT poi.material_request_item, SUM(poi.stock_qty) AS stock_qty
+		FROM `tabPurchase Order Item` poi
+		INNER JOIN `tabPurchase Order` po ON po.name = poi.parent
+		WHERE poi.material_request = %s
+			AND po.docstatus < 2
+			AND IFNULL(poi.material_request_item, '') != ''
+		GROUP BY poi.material_request_item
+		""",
+		material_request,
+		as_dict=True,
+	)
+	return {row.material_request_item: flt(row.stock_qty) for row in rows}
+
+
+def get_remaining_qty(item_row, ordered_stock_qty):
+	"""Qty (in the MR item's UOM) not yet on any Purchase Order."""
+	conversion_factor = flt(item_row.conversion_factor) or 1
+	mr_stock_qty = flt(item_row.stock_qty) or flt(item_row.qty) * conversion_factor
+	remaining_stock_qty = mr_stock_qty - flt(ordered_stock_qty)
+	precision = item_row.precision("qty") or 3
+	return flt(remaining_stock_qty / conversion_factor, precision)
 
 def set_supplier_on_items(mr_doc, supplier):
 	"""Validate the popup supplier and write it to custom_price_list on all MR items."""

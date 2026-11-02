@@ -149,7 +149,7 @@ async function mr_create_po(frm, supplier) {
 
 // ── Summary dialog ────────────────────────────────────────────────────────────
 function show_po_summary_dialog(data) {
-	const { created, skipped_items } = data;
+	const { created, skipped_items, fully_ordered_items } = data;
 
 	if (!created || created.length === 0) {
 		frappe.msgprint({
@@ -195,6 +195,12 @@ function show_po_summary_dialog(data) {
 		   </p>`
 		: "";
 
+	const fully_ordered_html = fully_ordered_items > 0
+		? `<p style="margin-top: 6px; color: var(--text-muted); font-size: 13px;">
+			ℹ️ ${fully_ordered_items} item(s) were skipped because their full qty is already on other Purchase Orders.
+		   </p>`
+		: "";
+
 	const dialog_body = `
 		<div style="padding: 4px 0;">
 			<p style="margin-bottom: 12px; color: var(--text-color);">
@@ -216,6 +222,7 @@ function show_po_summary_dialog(data) {
 			</table>
 
 			${skipped_html}
+			${fully_ordered_html}
 		</div>
 	`;
 
