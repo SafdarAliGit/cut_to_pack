@@ -33,7 +33,7 @@ frappe.ui.form.on("Material Request", {
 
 
 // Request types where the supplier is picked in a popup (keep in sync with the Python side).
-const MR_SERVICE_REQUEST_TYPES = ["Knitting Services", "Dyeing Services"];
+const MR_SERVICE_REQUEST_TYPES = ["Knitting Services", "Dyeing Services", "Printing Services"];
 
 
 // ── Main handler ─────────────────────────────────────────────────────────────

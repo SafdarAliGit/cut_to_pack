@@ -9,6 +9,7 @@
  "field_order": [
   "knitting_deduction_percentage",
   "dyeing_deduction_percentage",
+  "printing_deduction_percentage",
   "column_break_latzp",
   "knitting_payable",
   "dyeing_payable"
@@ -25,6 +26,12 @@
    "fieldname": "dyeing_deduction_percentage",
    "fieldtype": "Percent",
    "label": "Dyeing Deduction Percentage"
+  },
+  {
+   "default": "1",
+   "fieldname": "printing_deduction_percentage",
+   "fieldtype": "Percent",
+   "label": "Printing Deduction Percentage"
   },
   {
    "fieldname": "column_break_latzp",
@@ -46,7 +53,7 @@
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-07-15 18:41:30.519296",
+ "modified": "2026-11-02 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Cut To Pack",
  "name": "Cut To Pack Settings",
