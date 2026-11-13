@@ -66,28 +66,60 @@ class CustomInvoice(SellingController):
 		`update_delivery_note_totals` hook, kept in sync per item row and as document totals."""
 		total_gross_weight = 0.0
 		total_carton = 0.0
+		total_net_weight = 0.0
 
 		for item in self.items:
-			qty = flt(item.qty)
-			pcs_per_ctn = flt(item.custom_pcs_per_ctn)
+			if self.is_from_packing_list(item):
+				# Carton / weight values were copied from the Packing List row, which
+				# already computed them correctly (incl. loose cartons and carton
+				# weight). Recomputing them here would overwrite them with
+				# wrong or zero values, so only round them.
+				for fieldname in (
+					"custom_total_carton",
+					"custom_total_gross_weight",
+					"custom_net_weight_per_carton",
+				):
+					item.set(fieldname, flt(item.get(fieldname), item.precision(fieldname)))
+			else:
+				self.calculate_item_custom_totals(item)
 
-			item.custom_total_carton = (
-				flt(qty / pcs_per_ctn, item.precision("custom_total_carton")) if pcs_per_ctn else 0.0
-			)
-			item.custom_total_gross_weight = flt(
-				item.custom_total_carton * flt(item.gross_weight),
-				item.precision("custom_total_gross_weight"),
-			)
+			total_gross_weight += item.custom_total_gross_weight
+			total_carton += item.custom_total_carton
+			total_net_weight += item.custom_net_weight_per_carton
+
+		self.custom_total_gross_weight = flt(total_gross_weight, self.precision("custom_total_gross_weight"))
+		self.custom_total_carton = flt(total_carton, self.precision("custom_total_carton"))
+		self.total_net_weight = flt(total_net_weight, self.precision("total_net_weight"))
+
+	@staticmethod
+	def is_from_packing_list(item):
+		"""Rows pulled via "Get Items From > Packing List" carry the Packing List's
+		header values (custom_pl_*); manually added rows don't."""
+		return bool(item.custom_pl_date or item.custom_pl_sales_order)
+
+	@staticmethod
+	def calculate_item_custom_totals(item):
+		"""Derive carton / weight values for a manually added row."""
+		pcs_per_ctn = flt(item.custom_pcs_per_ctn)
+
+		item.custom_total_carton = (
+			flt(flt(item.qty) / pcs_per_ctn, item.precision("custom_total_carton")) if pcs_per_ctn else 0.0
+		)
+		item.custom_total_gross_weight = flt(
+			item.custom_total_carton * flt(item.gross_weight),
+			item.precision("custom_total_gross_weight"),
+		)
+		# Only derive net weight when weight_per_unit is known; otherwise keep the
+		# value already on the row (entered by hand) instead of wiping it to 0.
+		if flt(item.weight_per_unit):
 			item.custom_net_weight_per_carton = flt(
 				item.custom_total_carton * flt(item.weight_per_unit),
 				item.precision("custom_net_weight_per_carton"),
 			)
-
-			total_gross_weight += item.custom_total_gross_weight
-			total_carton += item.custom_total_carton
-
-		self.custom_total_gross_weight = flt(total_gross_weight, self.precision("custom_total_gross_weight"))
-		self.custom_total_carton = flt(total_carton, self.precision("custom_total_carton"))
+		else:
+			item.custom_net_weight_per_carton = flt(
+				item.custom_net_weight_per_carton, item.precision("custom_net_weight_per_carton")
+			)
 
 
 @frappe.whitelist()

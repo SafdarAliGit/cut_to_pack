@@ -33,7 +33,6 @@
   "column_break_18",
   "project",
   "dimension_col_break",
-  "custom_dimensions_section",
   "currency_and_price_list",
   "currency",
   "conversion_rate",
@@ -395,10 +394,6 @@
    "fieldtype": "Column Break"
   },
   {
-   "fieldname": "custom_dimensions_section",
-   "fieldtype": "Section Break"
-  },
-  {
    "collapsible": 1,
    "fieldname": "currency_and_price_list",
    "fieldtype": "Section Break",
@@ -606,7 +601,8 @@
    "fieldname": "custom_total_gross_weight",
    "fieldtype": "Float",
    "label": "Total Gross Weight",
-   "precision": "2"
+   "precision": "2",
+   "read_only": 1
   },
   {
    "fieldname": "net_total",
@@ -1521,7 +1517,7 @@
  "icon": "fa fa-truck",
  "is_submittable": 1,
  "links": [],
- "modified": "2026-08-20 13:47:00.138193",
+ "modified": "2026-11-13 21:49:31.858150",
  "modified_by": "Administrator",
  "module": "Cut To Pack",
  "name": "Custom Invoice",
@@ -1571,6 +1567,7 @@
    "write": 1
   }
  ],
+ "row_format": "Dynamic",
  "search_fields": "status,customer,customer_name,territory,base_grand_total",
  "show_name_in_global_search": 1,
  "sort_field": "modified",
