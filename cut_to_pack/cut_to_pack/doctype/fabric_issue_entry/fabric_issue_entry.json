@@ -50,8 +50,7 @@
    "fieldname": "supplier",
    "fieldtype": "Link",
    "label": "Supplier",
-   "options": "Supplier",
-   "read_only": 1
+   "options": "Supplier"
   },
   {
    "fieldname": "supplier_warehouse",
@@ -137,7 +136,7 @@
    "link_fieldname": "custom_fabric_issue_entry"
   }
  ],
- "modified": "2026-11-16 20:15:42.666191",
+ "modified": "2026-11-16 20:54:08.262681",
  "modified_by": "Administrator",
  "module": "Cut To Pack",
  "name": "Fabric Issue Entry",
