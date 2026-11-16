@@ -22,7 +22,8 @@
   "sales_order",
   "customer",
   "article",
-  "style"
+  "style",
+  "purchase_order_no"
  ],
  "fields": [
   {
@@ -136,12 +137,18 @@
    "fieldtype": "Link",
    "label": "Style",
    "options": "Style"
+  },
+  {
+   "fieldname": "purchase_order_no",
+   "fieldtype": "Link",
+   "label": "Purchase Order No",
+   "options": "Purchase Order"
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-11-16 17:05:47.904809",
+ "modified": "2026-11-16 19:25:50.425029",
  "modified_by": "Administrator",
  "module": "Cut To Pack",
  "name": "Fabric Issue Entry Item",
