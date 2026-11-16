@@ -99,15 +99,20 @@ def create_manufacture_stock_entries(pr, fg_row, raw_materials, rm_warehouse):
 
     # --- Raw materials consumed ---
     for rm in raw_materials:
-        se.append("items", {
-            "item_code": rm.yarn_item,
-            "qty": flt(rm.yarn_consumption_qty) * 2.2046 if rm.uom == "Lbs" else flt(rm.yarn_consumption_qty),
-            "s_warehouse": rm_warehouse,
-            "is_finished_item": 0,
-            # "allow_zero_valuation_rate": 1,
-            "use_serial_batch_fields": 1,
-            "batch_no": rm.lot_no,
-        })
+        if not rm.yarn_item:
+            continue
+        
+        item = frappe.get_doc("Item", rm.yarn_item)
+        if item.is_stock_item:
+            se.append("items", {
+                "item_code": rm.yarn_item,
+                "qty": flt(rm.yarn_consumption_qty) * 2.2046 if rm.uom == "Lbs" else flt(rm.yarn_consumption_qty),
+                "s_warehouse": rm_warehouse,
+                "is_finished_item": 0,
+                # "allow_zero_valuation_rate": 1,
+                "use_serial_batch_fields": 1,
+                "batch_no": rm.lot_no,
+            })
 
     # --- Finished item produced ---
     se.append("items", {
