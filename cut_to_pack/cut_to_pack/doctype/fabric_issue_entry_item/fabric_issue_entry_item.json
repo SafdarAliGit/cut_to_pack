@@ -18,7 +18,11 @@
   "gsm",
   "section_break_fie1",
   "qty",
-  "batch_qty"
+  "batch_qty",
+  "sales_order",
+  "customer",
+  "article",
+  "style"
  ],
  "fields": [
   {
@@ -108,17 +112,42 @@
    "fieldname": "gsm",
    "fieldtype": "Float",
    "label": "GSM"
+  },
+  {
+   "fieldname": "sales_order",
+   "fieldtype": "Link",
+   "label": "Sales Order",
+   "options": "Sales Order"
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "label": "Customer",
+   "options": "Customer"
+  },
+  {
+   "fieldname": "article",
+   "fieldtype": "Link",
+   "label": "Article",
+   "options": "Article"
+  },
+  {
+   "fieldname": "style",
+   "fieldtype": "Link",
+   "label": "Style",
+   "options": "Style"
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-07-09 16:54:39.865343",
+ "modified": "2026-11-16 17:05:47.904809",
  "modified_by": "Administrator",
  "module": "Cut To Pack",
  "name": "Fabric Issue Entry Item",
  "owner": "Administrator",
  "permissions": [],
+ "row_format": "Dynamic",
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": []
