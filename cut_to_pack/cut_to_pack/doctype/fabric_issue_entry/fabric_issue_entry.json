@@ -40,8 +40,7 @@
    "in_list_view": 1,
    "label": "Purchase Order No",
    "options": "Purchase Order",
-   "read_only": 1,
-   "reqd": 1
+   "read_only": 1
   },
   {
    "fieldname": "column_break_fie1",
@@ -138,7 +137,7 @@
    "link_fieldname": "custom_fabric_issue_entry"
   }
  ],
- "modified": "2026-11-05 17:40:05.084165",
+ "modified": "2026-11-16 20:15:42.666191",
  "modified_by": "Administrator",
  "module": "Cut To Pack",
  "name": "Fabric Issue Entry",
