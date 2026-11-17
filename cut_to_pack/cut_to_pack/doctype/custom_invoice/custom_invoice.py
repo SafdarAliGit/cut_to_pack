@@ -95,7 +95,7 @@ class CustomInvoice(SellingController):
 	def is_from_packing_list(item):
 		"""Rows pulled via "Get Items From > Packing List" carry the Packing List's
 		header values (custom_pl_*); manually added rows don't."""
-		return bool(item.custom_pl_date or item.custom_pl_sales_order)
+		return bool(item.custom_pl_no or item.custom_pl_date or item.custom_pl_sales_order)
 
 	@staticmethod
 	def calculate_item_custom_totals(item):
@@ -139,8 +139,13 @@ def make_custom_invoice_from_packing_list(source_name, target_doc=None):
 		target.gross_weight = source.weight_per_pcs
 		target.custom_net_weight_per_carton = source.net_weight
 		target.custom_total_gross_weight = source.gross_weight
+		target.custom_pack_ctn = flt(source.no_of_ctn)
+		target.custom_loose_ctn = flt(source.loose_ctn)
+		target.custom_pack_qty = flt(source.pack_qty)
+		target.custom_loose_qty = flt(source.loose_pcs)
 
 		# Packing List master fields, repeated onto every item row pulled from it.
+		target.custom_pl_no = source_parent.name
 		target.custom_pl_date = source_parent.date
 		target.custom_pl_sales_order = source_parent.sales_order
 		target.custom_pl_article = source_parent.article
