@@ -106,7 +106,7 @@ def create_manufacture_stock_entries(pr, fg_row, raw_materials, rm_warehouse):
         if item.is_stock_item:
             se.append("items", {
                 "item_code": rm.yarn_item,
-                "qty": flt(rm.yarn_consumption_qty) * 2.2046 if rm.uom == "Lbs" else flt(rm.yarn_consumption_qty),
+                "qty": flt(rm.yarn_consumption_qty) * 2.2046 if item.stock_uom == "Lbs" else flt(rm.yarn_consumption_qty),
                 "s_warehouse": rm_warehouse,
                 "is_finished_item": 0,
                 # "allow_zero_valuation_rate": 1,
