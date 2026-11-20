@@ -1,0 +1,106 @@
+{
+ "actions": [],
+ "creation": "2026-11-20 12:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "item_code",
+  "item_name",
+  "cut_qty",
+  "rate_per_pcs",
+  "amount",
+  "column_break_tax",
+  "sales_tax_rate",
+  "sales_tax_amount",
+  "amount_inc_tax"
+ ],
+ "fields": [
+  {
+   "columns": 2,
+   "fieldname": "item_code",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Item Code",
+   "options": "Item",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "item_code.item_name",
+   "fieldname": "item_name",
+   "fieldtype": "Data",
+   "label": "Item Name",
+   "read_only": 1
+  },
+  {
+   "columns": 1,
+   "fieldname": "cut_qty",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Cut Qty",
+   "non_negative": 1,
+   "reqd": 1
+  },
+  {
+   "columns": 1,
+   "fieldname": "rate_per_pcs",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Rate / Pcs",
+   "non_negative": 1,
+   "options": "currency",
+   "reqd": 1
+  },
+  {
+   "columns": 1,
+   "fieldname": "amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Amount",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_tax",
+   "fieldtype": "Column Break"
+  },
+  {
+   "columns": 1,
+   "default": "18",
+   "fieldname": "sales_tax_rate",
+   "fieldtype": "Percent",
+   "in_list_view": 1,
+   "label": "Sales Tax Rate",
+   "non_negative": 1
+  },
+  {
+   "columns": 1,
+   "fieldname": "sales_tax_amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Sales Tax Amount",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "columns": 2,
+   "fieldname": "amount_inc_tax",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Amount (Incl. Tax)",
+   "options": "currency",
+   "read_only": 1
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-11-20 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Cut To Pack",
+ "name": "Motif Purchase Order Item",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
