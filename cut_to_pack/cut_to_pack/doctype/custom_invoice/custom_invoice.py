@@ -26,6 +26,21 @@ PACKING_LIST_HEADER_FIELDS_TO_SKIP = [
 	"naming_series",
 ]
 
+# Same idea for "Multi Packing List" header fields when pulling items in via
+# "Get Items From > Multi Packing List".
+MULTI_PACKING_LIST_HEADER_FIELDS_TO_SKIP = [
+	"date",
+	"status",
+	"invoice_no",
+	"total_ctn",
+	"total_pack_qty",
+	"total_cbm",
+	"total_net_weight",
+	"total_gross_weight",
+	"amended_from",
+	"naming_series",
+]
+
 
 class CustomInvoice(SellingController):
 	def validate(self):
@@ -93,9 +108,14 @@ class CustomInvoice(SellingController):
 
 	@staticmethod
 	def is_from_packing_list(item):
-		"""Rows pulled via "Get Items From > Packing List" carry the Packing List's
-		header values (custom_pl_*); manually added rows don't."""
-		return bool(item.custom_pl_no or item.custom_pl_date or item.custom_pl_sales_order)
+		"""Rows pulled via "Get Items From > Packing List / Multi Packing List" carry
+		the source document's header values (custom_pl_*); manually added rows don't."""
+		return bool(
+			item.custom_pl_no
+			or item.custom_multi_packing_list
+			or item.custom_pl_date
+			or item.custom_pl_sales_order
+		)
 
 	@staticmethod
 	def calculate_item_custom_totals(item):
@@ -128,21 +148,7 @@ def make_custom_invoice_from_packing_list(source_name, target_doc=None):
 	into Custom Invoice Item rows. Used by the "Get Items From > Packing List" button."""
 
 	def update_item(source, target, source_parent):
-		target.item_code = source.article
-		target.custom_size = source.size
-		target.custom_style = source.style
-		target.custom_color = source.color
-		target.qty = source.pack_qty
-		target.rate = source.rate
-		target.custom_pcs_per_ctn = source.pcs_per_ctn
-		target.custom_total_carton = flt(source.no_of_ctn) + flt(source.loose_ctn)
-		target.gross_weight = source.weight_per_pcs
-		target.custom_net_weight_per_carton = source.net_weight
-		target.custom_total_gross_weight = source.gross_weight
-		target.custom_pack_ctn = flt(source.no_of_ctn)
-		target.custom_loose_ctn = flt(source.loose_ctn)
-		target.custom_pack_qty = flt(source.pack_qty)
-		target.custom_loose_qty = flt(source.loose_pcs)
+		set_item_values_from_packing_detail(source, target)
 
 		# Packing List master fields, repeated onto every item row pulled from it.
 		target.custom_pl_no = source_parent.name
@@ -163,7 +169,11 @@ def make_custom_invoice_from_packing_list(source_name, target_doc=None):
 		# conversion_factor (and other Item-master defaults) are left blank
 		# unless we ask for them explicitly here.
 		target.run_method("set_missing_values")
+		clear_pulled_item_descriptions(target)
 		target.run_method("calculate_taxes_and_totals")
+		# Sum the pulled rows' cartons / weights into the header totals
+		# (custom_total_carton etc.) so they show right away, before save.
+		target.calculate_custom_totals()
 
 	doclist = get_mapped_doc(
 		"Packing List",
@@ -184,3 +194,99 @@ def make_custom_invoice_from_packing_list(source_name, target_doc=None):
 	)
 
 	return doclist
+
+
+@frappe.whitelist()
+def make_custom_invoice_from_multi_packing_list(source_name, target_doc=None):
+	"""Pull Multi Packing Detail rows from one or more submitted Multi Packing List
+	documents into Custom Invoice Item rows. Used by the "Get Items From >
+	Multi Packing List" button.
+
+	Unlike Packing List, a Multi Packing List bundles several Sales Orders: the
+	per-order values (article, style, incoterm, ...) live in its "Sales Orders"
+	child table, so each item row takes them from the Sales Orders row matching
+	its own sales_order."""
+
+	def update_item(source, target, source_parent):
+		set_item_values_from_packing_detail(source, target)
+
+		so_row = next(
+			(row for row in source_parent.sales_orders if row.sales_order == source.sales_order),
+			None,
+		) or frappe._dict()
+
+		# custom_pl_no is a Link to "Packing List", so the Multi Packing List
+		# reference goes into its own field.
+		target.custom_multi_packing_list = source_parent.name
+		target.custom_pl_date = source_parent.date
+		target.custom_pl_sales_order = source.sales_order
+		target.custom_pl_article = so_row.article
+		target.custom_pl_style = so_row.style
+		target.custom_pl_incoterm = so_row.incoterm
+		target.custom_pl_product_description = so_row.product_description
+		target.custom_pl_sales_order_date = so_row.sales_order_date
+		target.custom_pl_sales_order_qty = so_row.sales_order_qty
+		target.custom_pl_total_ctn = source_parent.total_ctn
+		target.custom_pl_total_pack_qty = source_parent.total_pack_qty
+
+	def set_missing_values(source, target):
+		target.run_method("set_missing_values")
+		clear_pulled_item_descriptions(target)
+		target.run_method("calculate_taxes_and_totals")
+		# Sum the pulled rows' cartons / weights into the header totals
+		# (custom_total_carton etc.) so they show right away, before save.
+		target.calculate_custom_totals()
+
+	doclist = get_mapped_doc(
+		"Multi Packing List",
+		source_name,
+		{
+			"Multi Packing List": {
+				"doctype": "Custom Invoice",
+				"field_no_map": MULTI_PACKING_LIST_HEADER_FIELDS_TO_SKIP,
+				"validation": {"docstatus": ["=", 1]},
+			},
+			"Multi Packing Detail": {
+				"doctype": "Custom Invoice Item",
+				"postprocess": update_item,
+				"condition": lambda d: d.article,
+			},
+		},
+		target_doc,
+		set_missing_values,
+	)
+
+	return doclist
+
+
+def set_item_values_from_packing_detail(source, target):
+	"""Copy item / qty / carton / weight values from a Packing Detail or
+	Multi Packing Detail row (both share these fields) onto a Custom Invoice Item."""
+	target.item_code = source.article
+	target.custom_size = source.size
+	target.custom_style = source.style
+	target.custom_color = source.color
+	target.qty = source.pack_qty
+	target.rate = source.rate
+	target.custom_pcs_per_ctn = source.pcs_per_ctn
+	target.custom_total_carton = flt(source.no_of_ctn) + flt(source.loose_ctn)
+	target.gross_weight = source.weight_per_pcs
+	target.custom_net_weight_per_carton = source.net_weight
+	target.custom_total_gross_weight = source.gross_weight
+	target.custom_pack_ctn = flt(source.no_of_ctn)
+	target.custom_loose_ctn = flt(source.loose_ctn)
+	target.custom_pack_qty = flt(source.pack_qty)
+	target.custom_loose_qty = flt(source.loose_pcs)
+
+	# Description must stay empty on pulled rows (see clear_pulled_item_descriptions).
+	target.flags.clear_description = True
+
+
+def clear_pulled_item_descriptions(target):
+	"""set_missing_values fills an empty `description` from the Item master;
+	rows pulled from a Packing List / Multi Packing List must keep it blank.
+	Only rows mapped in this call are flagged, so rows already on the invoice
+	keep whatever description they have."""
+	for item in target.items:
+		if item.flags.clear_description:
+			item.description = None
