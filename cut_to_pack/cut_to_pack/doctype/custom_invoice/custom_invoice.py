@@ -169,7 +169,6 @@ def make_custom_invoice_from_packing_list(source_name, target_doc=None):
 		# conversion_factor (and other Item-master defaults) are left blank
 		# unless we ask for them explicitly here.
 		target.run_method("set_missing_values")
-		clear_pulled_item_descriptions(target)
 		target.run_method("calculate_taxes_and_totals")
 		# Sum the pulled rows' cartons / weights into the header totals
 		# (custom_total_carton etc.) so they show right away, before save.
@@ -231,7 +230,6 @@ def make_custom_invoice_from_multi_packing_list(source_name, target_doc=None):
 
 	def set_missing_values(source, target):
 		target.run_method("set_missing_values")
-		clear_pulled_item_descriptions(target)
 		target.run_method("calculate_taxes_and_totals")
 		# Sum the pulled rows' cartons / weights into the header totals
 		# (custom_total_carton etc.) so they show right away, before save.
@@ -278,15 +276,7 @@ def set_item_values_from_packing_detail(source, target):
 	target.custom_pack_qty = flt(source.pack_qty)
 	target.custom_loose_qty = flt(source.loose_pcs)
 
-	# Description must stay empty on pulled rows (see clear_pulled_item_descriptions).
-	target.flags.clear_description = True
-
-
-def clear_pulled_item_descriptions(target):
-	"""set_missing_values fills an empty `description` from the Item master;
-	rows pulled from a Packing List / Multi Packing List must keep it blank.
-	Only rows mapped in this call are flagged, so rows already on the invoice
-	keep whatever description they have."""
-	for item in target.items:
-		if item.flags.clear_description:
-			item.description = None
+	# Description is not fetched for pulled rows. set_missing_item_details only
+	# fills fields that are None, so an empty string stops it from pulling the
+	# Item master description (both here and again on save).
+	target.description = ""
