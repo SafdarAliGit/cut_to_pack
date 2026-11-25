@@ -90,6 +90,7 @@ def create_manufacture_stock_entries(pr, fg_row, raw_materials, rm_warehouse):
     se.stock_entry_type = "Manufacture"
     se.purpose = "Manufacture"
     se.company = pr.company
+    se.set_posting_time = 1  # without this, ERPNext resets posting date/time to now
     se.posting_date = pr.posting_date
     se.posting_time = pr.posting_time
 
