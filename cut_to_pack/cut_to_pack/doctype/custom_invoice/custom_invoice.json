@@ -12,22 +12,45 @@
   "customer",
   "tax_id",
   "customer_name",
-  "custom_merchandisers_name",
+  "merchandisers_name",
+  "vessel_name",
+  "voyage_no",
+  "container_no",
   "column_break1",
   "posting_date",
   "posting_time",
   "set_posting_time",
-  "custom_season",
-  "custom_buying_department",
+  "season",
+  "buying_department",
   "column_break_10",
   "company",
   "amended_from",
   "is_return",
-  "custom_form_e_no",
-  "custom_form_e_date",
-  "custom_custom_invoice_no",
+  "form_e_no",
+  "form_e_date",
+  "invoice_no",
   "issue_credit_note",
   "return_against",
+  "firm_contract_date",
+  "section_break_wilw9",
+  "prc_no",
+  "advance_payment",
+  "column_break_sjwvf",
+  "prc_date",
+  "return_cost",
+  "column_break_uye1q",
+  "air_freigt",
+  "import_material_used",
+  "gd",
+  "gd_no",
+  "rebate_amount",
+  "column_break_dwxgj",
+  "gd_date",
+  "receivable_date",
+  "column_break_gfout",
+  "handover_date",
+  "receivable_amount",
+  "shipped_to",
   "accounting_dimensions_section",
   "cost_center",
   "column_break_18",
@@ -43,10 +66,10 @@
   "ignore_pricing_rule",
   "items_section",
   "scan_barcode",
-  "custom_article_no",
+  "article_no",
   "pick_list",
   "col_break_warehouse",
-  "custom_size_range_template",
+  "size_range_template",
   "set_warehouse",
   "set_target_warehouse",
   "section_break_30",
@@ -56,11 +79,11 @@
   "total_net_weight",
   "column_break_35",
   "base_total",
-  "custom_total_carton",
+  "total_carton",
   "base_net_total",
   "column_break_33",
   "total",
-  "custom_total_gross_weight",
+  "total_gross_weight",
   "net_total",
   "taxes_section",
   "tax_category",
@@ -177,7 +200,8 @@
   "column_break5",
   "excise_page",
   "instructions",
-  "connections_tab"
+  "connections_tab",
+  "payment_terms"
  ],
  "fields": [
   {
@@ -233,13 +257,6 @@
    "read_only": 1
   },
   {
-   "fieldname": "custom_merchandisers_name",
-   "fieldtype": "Select",
-   "label": "Merchandisers Name",
-   "options": "\nUmair Ansari\nZaka Muhayyuddin\nM.Sabir\nShahzad Alam",
-   "translatable": 1
-  },
-  {
    "fieldname": "column_break1",
    "fieldtype": "Column Break",
    "oldfieldtype": "Column Break"
@@ -275,18 +292,6 @@
    "fieldtype": "Check",
    "label": "Edit Posting Date and Time",
    "print_hide": 1
-  },
-  {
-   "fieldname": "custom_season",
-   "fieldtype": "Link",
-   "label": "Season",
-   "options": "Season"
-  },
-  {
-   "fieldname": "custom_buying_department",
-   "fieldtype": "Link",
-   "label": "Buying Department",
-   "options": "Buying Department"
   },
   {
    "fieldname": "column_break_10",
@@ -330,24 +335,6 @@
    "read_only": 1
   },
   {
-   "fieldname": "custom_form_e_no",
-   "fieldtype": "Data",
-   "label": "Form E No",
-   "translatable": 1
-  },
-  {
-   "default": "Today",
-   "fieldname": "custom_form_e_date",
-   "fieldtype": "Date",
-   "label": "Form E Date"
-  },
-  {
-   "fieldname": "custom_custom_invoice_no",
-   "fieldtype": "Data",
-   "label": "Custom Invoice No",
-   "translatable": 1
-  },
-  {
    "default": "0",
    "depends_on": "is_return",
    "fieldname": "issue_credit_note",
@@ -364,6 +351,108 @@
    "print_hide": 1,
    "read_only": 1,
    "search_index": 1
+  },
+  {
+   "fieldname": "firm_contract_date",
+   "fieldtype": "Date",
+   "label": "Firm Contract Date"
+  },
+  {
+   "fieldname": "section_break_wilw9",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "prc_no",
+   "fieldtype": "Data",
+   "label": "PRC No"
+  },
+  {
+   "fieldname": "advance_payment",
+   "fieldtype": "Currency",
+   "label": "Advance Payment",
+   "options": "currency"
+  },
+  {
+   "fieldname": "column_break_sjwvf",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "prc_date",
+   "fieldtype": "Date",
+   "label": "PRC Date"
+  },
+  {
+   "fieldname": "return_cost",
+   "fieldtype": "Currency",
+   "label": "Return Cost",
+   "options": "currency"
+  },
+  {
+   "fieldname": "column_break_uye1q",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "air_freigt",
+   "fieldtype": "Currency",
+   "label": "Air Freigt",
+   "options": "currency"
+  },
+  {
+   "fieldname": "import_material_used",
+   "fieldtype": "Select",
+   "label": "Import Material Used",
+   "options": "\nYes\nNo"
+  },
+  {
+   "fieldname": "gd",
+   "fieldtype": "Section Break",
+   "label": "GD"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "gd_no",
+   "fieldtype": "Data",
+   "label": "GD No"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "rebate_amount",
+   "fieldtype": "Currency",
+   "label": "Rebate Amount",
+   "options": "currency"
+  },
+  {
+   "fieldname": "column_break_dwxgj",
+   "fieldtype": "Column Break"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "gd_date",
+   "fieldtype": "Date",
+   "label": "GD Date"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "receivable_date",
+   "fieldtype": "Date",
+   "label": "Receivable Date"
+  },
+  {
+   "fieldname": "column_break_gfout",
+   "fieldtype": "Column Break"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "handover_date",
+   "fieldtype": "Date",
+   "label": "Handover Date"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "receivable_amount",
+   "fieldtype": "Currency",
+   "label": "Receivable Amount",
+   "options": "currency"
   },
   {
    "collapsible": 1,
@@ -476,12 +565,6 @@
    "options": "Barcode"
   },
   {
-   "fieldname": "custom_article_no",
-   "fieldtype": "Link",
-   "label": "Article No",
-   "options": "Item"
-  },
-  {
    "fieldname": "pick_list",
    "fieldtype": "Link",
    "hidden": 1,
@@ -493,12 +576,6 @@
   {
    "fieldname": "col_break_warehouse",
    "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "custom_size_range_template",
-   "fieldtype": "Link",
-   "label": "Size Range Template",
-   "options": "Size Range Template"
   },
   {
    "fieldname": "set_warehouse",
@@ -566,14 +643,6 @@
    "read_only": 1
   },
   {
-   "default": "0",
-   "fieldname": "custom_total_carton",
-   "fieldtype": "Data",
-   "label": "Total Carton",
-   "read_only": 1,
-   "translatable": 1
-  },
-  {
    "fieldname": "base_net_total",
    "fieldtype": "Currency",
    "label": "Net Total (Company Currency)",
@@ -594,14 +663,6 @@
    "fieldtype": "Currency",
    "label": "Total",
    "options": "currency",
-   "read_only": 1
-  },
-  {
-   "default": "0",
-   "fieldname": "custom_total_gross_weight",
-   "fieldtype": "Float",
-   "label": "Total Gross Weight",
-   "precision": "2",
    "read_only": 1
   },
   {
@@ -1512,12 +1573,103 @@
    "fieldtype": "Tab Break",
    "label": "Connections",
    "show_dashboard": 1
+  },
+  {
+   "fieldname": "merchandisers_name",
+   "fieldtype": "Select",
+   "label": "Merchandisers Name",
+   "options": "\nUmair Ansari\nZaka Muhayyuddin\nM.Sabir\nShahzad Alam",
+   "translatable": 1
+  },
+  {
+   "fieldname": "season",
+   "fieldtype": "Link",
+   "label": "Season",
+   "options": "Season"
+  },
+  {
+   "fieldname": "buying_department",
+   "fieldtype": "Link",
+   "label": "Buying Department",
+   "options": "Buying Department"
+  },
+  {
+   "fieldname": "form_e_no",
+   "fieldtype": "Data",
+   "label": "Form E No",
+   "translatable": 1
+  },
+  {
+   "default": "Today",
+   "fieldname": "form_e_date",
+   "fieldtype": "Date",
+   "label": "Form E Date"
+  },
+  {
+   "fieldname": "invoice_no",
+   "fieldtype": "Data",
+   "label": "Custom Invoice No",
+   "translatable": 1
+  },
+  {
+   "fieldname": "article_no",
+   "fieldtype": "Link",
+   "label": "Article No",
+   "options": "Item"
+  },
+  {
+   "fieldname": "size_range_template",
+   "fieldtype": "Link",
+   "label": "Size Range Template",
+   "options": "Size Range Template"
+  },
+  {
+   "default": "0",
+   "fieldname": "total_carton",
+   "fieldtype": "Data",
+   "label": "Total Carton",
+   "read_only": 1,
+   "translatable": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "total_gross_weight",
+   "fieldtype": "Float",
+   "label": "Total Gross Weight",
+   "precision": "2",
+   "read_only": 1
+  },
+  {
+   "fieldname": "vessel_name",
+   "fieldtype": "Data",
+   "label": "Vessel Name"
+  },
+  {
+   "fieldname": "voyage_no",
+   "fieldtype": "Data",
+   "label": "Voyage No"
+  },
+  {
+   "fieldname": "container_no",
+   "fieldtype": "Data",
+   "label": "Container No"
+  },
+  {
+   "fieldname": "shipped_to",
+   "fieldtype": "Data",
+   "label": "Shipped To"
+  },
+  {
+   "fieldname": "payment_terms",
+   "fieldtype": "Link",
+   "label": "Payment Terms",
+   "options": "Payment Terms Template"
   }
  ],
  "icon": "fa fa-truck",
  "is_submittable": 1,
  "links": [],
- "modified": "2026-11-13 21:49:31.858150",
+ "modified": "2026-12-03 20:19:03.022264",
  "modified_by": "Administrator",
  "module": "Cut To Pack",
  "name": "Custom Invoice",
