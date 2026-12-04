@@ -32,7 +32,7 @@ def create_material_request_for_yarn_dyeing(sales_order,schedule_date):
     if not so.items:
         frappe.throw("No items found in Sales Order.")
 
-    grouped_items = {}  # { yarn_item: total_qty }
+    grouped_items = {}  # { (yarn_item, color): total_qty } — one row per yarn + color
 
     for item in so.items:
         article_no = item.item_code
@@ -60,7 +60,7 @@ def create_material_request_for_yarn_dyeing(sales_order,schedule_date):
         fabric_items = frappe.get_all(
             "Job Costing Fabric",
             filters={"parent": master},
-            fields=["yarn_item", "yarn_qty"]
+            fields=["yarn_item", "yarn_qty", "color"]
         )
 
         if not fabric_items:
@@ -70,15 +70,11 @@ def create_material_request_for_yarn_dyeing(sales_order,schedule_date):
             )
             continue
 
-        # Multiply qty and group by yarn_item
+        # Multiply qty and group by (yarn_item, color)
         for fabric in fabric_items:
-            yarn_item  = fabric.yarn_item
-            total_qty  = flt(fabric.yarn_qty) * so_qty
-
-            if yarn_item in grouped_items:
-                grouped_items[yarn_item] += total_qty
-            else:
-                grouped_items[yarn_item]  = total_qty
+            key       = (fabric.yarn_item, fabric.color or "")
+            total_qty = flt(fabric.yarn_qty) * so_qty
+            grouped_items[key] = grouped_items.get(key, 0) + total_qty
 
     if not grouped_items:
         frappe.throw("No fabric items found to create Material Request.")
@@ -100,9 +96,10 @@ def create_material_request_for_yarn_dyeing(sales_order,schedule_date):
     mr.custom_product = so.custom_product
     mr.custom_inquiry_cost_sheet_garment = master
 
-    for yarn_item, yarn_qty in grouped_items.items():
+    for (yarn_item, color), yarn_qty in grouped_items.items():
         mr.append("items", {
             "item_code"  : yarn_item,
+            "custom_color": color,
             "qty"        : round(float(yarn_qty)  * 2.2046),
             "schedule_date" : schedule_date or frappe.utils.today(),
             "uom"        : frappe.db.get_value("Item", yarn_item, "stock_uom"),
