@@ -35,6 +35,10 @@ frappe.ui.form.on("Material Request", {
 // Request types where the supplier is picked in a popup (keep in sync with the Python side).
 const MR_SERVICE_REQUEST_TYPES = ["Knitting Services", "Dyeing Services", "Printing Services", "Peaching Services"];
 
+// Request types where the supplier popup opens only when some rows have no supplier,
+// and fills just those blank rows (keep in sync with the Python side).
+const MR_FILL_BLANK_SUPPLIER_TYPES = ["Yarn Dyeing"];
+
 
 // ── Main handler ─────────────────────────────────────────────────────────────
 async function mr_create_po_clicked(frm) {
@@ -49,6 +53,12 @@ async function mr_create_po_clicked(frm) {
 	const all_items   = frm.doc.items || [];
 	const missing     = all_items.filter(r => !r.custom_price_list || !r.custom_price_list.trim());
 	const has_valid   = all_items.some(r => r.custom_price_list && r.custom_price_list.trim());
+
+	// Yarn Dyeing: pick a supplier in a popup for the rows that have none
+	if (MR_FILL_BLANK_SUPPLIER_TYPES.includes(frm.doc.custom_request_for) && missing.length) {
+		mr_select_service_supplier(frm, missing.length);
+		return;
+	}
 
 	// Edge-case: ALL rows are missing supplier
 	if (!has_valid) {
@@ -87,10 +97,15 @@ async function mr_create_po_clicked(frm) {
 
 
 // ── Supplier popup for Knitting / Dyeing Services ────────────────────────────
-function mr_select_service_supplier(frm) {
+// blank_rows: when given, only that many rows (those without a supplier) get the
+// chosen supplier; rows that already have one keep it.
+function mr_select_service_supplier(frm, blank_rows) {
 	// Pre-fill when every row already shares the same supplier
-	const existing = [...new Set((frm.doc.items || []).map(r => (r.custom_price_list || "").trim()))];
+	const existing = [...new Set((frm.doc.items || []).map(r => (r.custom_price_list || "").trim()).filter(v => v || !blank_rows))];
 	const default_supplier = existing.length === 1 ? existing[0] : "";
+	const row_note = blank_rows
+		? __("Will be set on the {0} item row(s) that have no supplier.", [blank_rows])
+		: __("Will be set on all {0} item row(s).", [(frm.doc.items || []).length]);
 
 	const d = new frappe.ui.Dialog({
 		title:  __("Select Supplier for {0}", [frm.doc.custom_request_for]),
@@ -102,7 +117,7 @@ function mr_select_service_supplier(frm) {
 				options:   "Supplier",
 				reqd:      1,
 				default:   default_supplier,
-				description: __("Will be set on all {0} item row(s).", [(frm.doc.items || []).length]),
+				description: row_note,
 				get_query: () => ({ filters: { disabled: 0 } }),
 			},
 		],
