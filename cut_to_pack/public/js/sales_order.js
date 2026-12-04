@@ -65,6 +65,10 @@ refresh(frm) {
     frm.add_custom_button(__('Printing Service'), function() {
         create_material_request_for_printing_service(frm);
     }, __('Material Request'));
+
+    frm.add_custom_button(__('Peaching Service'), function() {
+        create_material_request_for_peaching_service(frm);
+    }, __('Material Request'));
     // Style the group button itself
     // frm.page.btn_primary.hide(); // optional: hide if not needed
     setTimeout(() => {
@@ -139,6 +143,13 @@ const MR_ICON_PATHS = {
         <path d="M10 5.5h1.5"/>
         <path d="M4 14h9"/>
         <path d="M14.5 5.5h.01M17 3.5h.01M17 5.5h.01M17 7.5h.01M19.5 2h.01M19.5 4.5h.01M19.5 6.5h.01M19.5 9h.01M22 3.5h.01M22 6h.01M22 8.5h.01"/>`,
+    // brushing roller raising a soft nap on a sheet of fabric
+    'Peaching Service': `
+        <circle cx="12" cy="8" r="4.5"/>
+        <path d="M8.5 5.5l-1.5-1M15.5 5.5l1.5-1M12 3.5V2"/>
+        <path d="M3 16h18"/>
+        <path d="M5 16v-1.5M8 16v-2M11 16v-1.5M14 16v-2M17 16v-1.5M20 16v-2"/>
+        <path d="M3 20h18"/>`,
 };
 
 function mr_menu_icon_svg(label) {
@@ -303,6 +314,40 @@ function create_material_request_for_printing_service(frm){
                     dialog.hide();
                     frappe.call({
                         method: "cut_to_pack.cut_to_pack.overrides.create_material_request_for_printing_service.create_material_request_for_printing_service",
+                        args: {
+                            sales_order    : frm.doc.name,
+                            schedule_date  : values.schedule_date
+                        },
+                        freeze: true,
+                        freeze_message: __("Creating Material Request..."),
+                        callback(r) {
+                            if (r.message) {
+                                frappe.set_route("Form", r.message.doctype, r.message.name);
+                            }
+                        }
+                    });
+                }
+            });
+            dialog.show();
+}
+
+function create_material_request_for_peaching_service(frm){
+    let dialog = new frappe.ui.Dialog({
+                title: __('Create Service Material Request'),
+                fields: [
+                    {
+                        fieldtype: "Date",
+                        fieldname: "schedule_date",
+                        label: __("Required By Date"),
+                        reqd: 1,
+                        default: frappe.datetime.add_days(frappe.datetime.nowdate(), 7)
+                    }
+                ],
+                primary_action_label: __("Create"),
+                primary_action(values) {
+                    dialog.hide();
+                    frappe.call({
+                        method: "cut_to_pack.cut_to_pack.overrides.create_material_request_for_peaching_service.create_material_request_for_peaching_service",
                         args: {
                             sales_order    : frm.doc.name,
                             schedule_date  : values.schedule_date

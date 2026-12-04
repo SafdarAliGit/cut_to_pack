@@ -4,11 +4,11 @@ from frappe.utils import flt, nowdate
 from erpnext.controllers.accounts_controller import get_taxes_and_charges
 
 # Request types where the supplier is picked in a popup on "Create PO".
-SERVICE_REQUEST_TYPES = ("Knitting Services", "Dyeing Services", "Printing Services")
+SERVICE_REQUEST_TYPES = ("Knitting Services", "Dyeing Services", "Printing Services", "Peaching Services")
 
 # Request types whose PO rows carry the dyed fabric of the MR row's fabric item
-# (printing is done on the dyed fabric, so it needs the same link as dyeing).
-DYED_FABRIC_REQUEST_TYPES = ("Dyeing Services", "Printing Services")
+# (printing / peaching is done on the dyed fabric, so it needs the same link as dyeing).
+DYED_FABRIC_REQUEST_TYPES = ("Dyeing Services", "Printing Services", "Peaching Services")
 
 
 @frappe.whitelist()
@@ -19,7 +19,7 @@ def create_po_from_material_request(material_request, supplier=None):
 
 	Args:
 		material_request (str): Name of the Material Request document.
-		supplier (str, optional): For Knitting / Dyeing / Printing Services, the supplier
+		supplier (str, optional): For Knitting / Dyeing / Printing / Peaching Services, the supplier
 			chosen in the popup. It is written to custom_price_list on every
 			item row before the POs are created.
 
