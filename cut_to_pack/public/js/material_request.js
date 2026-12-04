@@ -104,7 +104,7 @@ function mr_select_service_supplier(frm, blank_rows) {
 	const existing = [...new Set((frm.doc.items || []).map(r => (r.custom_price_list || "").trim()).filter(v => v || !blank_rows))];
 	const default_supplier = existing.length === 1 ? existing[0] : "";
 	const row_note = blank_rows
-		? __("Will be set on the {0} item row(s) that have no supplier.", [blank_rows])
+		? __("Used on the Purchase Order for the {0} item row(s) that have no supplier (not saved on this Material Request).", [blank_rows])
 		: __("Will be set on all {0} item row(s).", [(frm.doc.items || []).length]);
 
 	const d = new frappe.ui.Dialog({
@@ -154,8 +154,8 @@ async function mr_create_po(frm, supplier) {
 	const data = result && result.message;
 	if (!data) return;
 
-	// Supplier was written to the item rows on the server
-	if (supplier) frm.reload_doc();
+	// Supplier was written to the item rows on the server (not for Yarn Dyeing)
+	if (supplier && !MR_FILL_BLANK_SUPPLIER_TYPES.includes(frm.doc.custom_request_for)) frm.reload_doc();
 
 	// 4. Build summary dialog
 	show_po_summary_dialog(data);

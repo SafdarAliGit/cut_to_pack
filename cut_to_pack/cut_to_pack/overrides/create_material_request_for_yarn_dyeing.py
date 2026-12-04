@@ -3,6 +3,8 @@ from frappe.utils import flt
 from frappe import _
 from cut_to_pack.cut_to_pack.overrides.utils import get_price_list_by_item_code
 
+YARN_DYED_SERVICE_ITEM = "Yarn Dyed Service"
+
 @frappe.whitelist()
 def create_material_request_for_yarn_dyeing(sales_order,schedule_date):
     """
@@ -79,6 +81,9 @@ def create_material_request_for_yarn_dyeing(sales_order,schedule_date):
     if not grouped_items:
         frappe.throw("No fabric items found to create Material Request.")
 
+    if not frappe.db.exists("Item", YARN_DYED_SERVICE_ITEM):
+        frappe.throw(_("Item {0} not found. Please create it first.").format(frappe.bold(YARN_DYED_SERVICE_ITEM)))
+
     # Create Material Request
     mr = frappe.new_doc("Material Request")
     mr.material_request_type = "Purchase"
@@ -96,16 +101,21 @@ def create_material_request_for_yarn_dyeing(sales_order,schedule_date):
     mr.custom_product = so.custom_product
     mr.custom_inquiry_cost_sheet_garment = master
 
+    service_uom   = frappe.db.get_value("Item", YARN_DYED_SERVICE_ITEM, "stock_uom")
+    service_price = get_price_list_by_item_code(YARN_DYED_SERVICE_ITEM) or {}
+    warehouse     = frappe.db.get_single_value("Stock Settings", "default_warehouse")
+
     for (yarn_item, color), yarn_qty in grouped_items.items():
         mr.append("items", {
-            "item_code"  : yarn_item,
+            "item_code"  : YARN_DYED_SERVICE_ITEM,
+            "custom_fabric_item": yarn_item,  # the yarn being dyed
             "custom_color": color,
             "qty"        : round(float(yarn_qty)  * 2.2046),
             "schedule_date" : schedule_date or frappe.utils.today(),
-            "uom"        : frappe.db.get_value("Item", yarn_item, "stock_uom"),
-            "warehouse"  : frappe.db.get_single_value("Stock Settings", "default_warehouse"),
-            "custom_price_list":get_price_list_by_item_code(yarn_item).get("price_list") or "",
-            "rate":get_price_list_by_item_code(yarn_item).get("price_list_rate") or 0
+            "uom"        : service_uom,
+            "warehouse"  : warehouse,
+            "custom_price_list": "",  # supplier left blank; picked on "Create PO"
+            "rate": service_price.get("price_list_rate") or 0
         })
 
     mr.insert()

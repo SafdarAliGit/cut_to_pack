@@ -10,8 +10,9 @@ SERVICE_REQUEST_TYPES = ("Knitting Services", "Dyeing Services", "Printing Servi
 # (printing / peaching is done on the dyed fabric, so it needs the same link as dyeing).
 DYED_FABRIC_REQUEST_TYPES = ("Dyeing Services", "Printing Services", "Peaching Services")
 
-# Request types where the popup supplier fills only the item rows that have no
-# supplier; rows that already have one keep it.
+# Request types where the popup supplier is used for the item rows that have no
+# supplier; rows that already have one keep it. The popup supplier goes only on
+# the Purchase Order and is NOT saved back to the Material Request rows.
 FILL_BLANK_SUPPLIER_REQUEST_TYPES = ("Yarn Dyeing",)
 
 
@@ -25,8 +26,8 @@ def create_po_from_material_request(material_request, supplier=None):
 		material_request (str): Name of the Material Request document.
 		supplier (str, optional): For Knitting / Dyeing / Printing / Peaching Services, the supplier
 			chosen in the popup. It is written to custom_price_list on every
-			item row before the POs are created. For Yarn Dyeing it is written
-			only to the rows that have no supplier.
+			item row before the POs are created. For Yarn Dyeing it is used only
+			for the rows that have no supplier and is not saved on the Material Request.
 
 	Returns:
 		dict: {
@@ -49,7 +50,7 @@ def create_po_from_material_request(material_request, supplier=None):
 			frappe.throw(_("Please select a Supplier for {0}.").format(mr_doc.custom_request_for))
 		set_supplier_on_items(mr_doc, supplier)
 	elif supplier and mr_doc.custom_request_for in FILL_BLANK_SUPPLIER_REQUEST_TYPES:
-		set_supplier_on_items(mr_doc, supplier, blank_only=True)
+		set_supplier_on_items(mr_doc, supplier, blank_only=True, persist=False)
 
 	# ── 1. Group items by supplier ────────────────────────────────────────────
 	supplier_items_map = {}   # { supplier_name: [(item_row, remaining_qty), ...] }
@@ -218,9 +219,11 @@ def get_remaining_qty(item_row, ordered_stock_qty):
 	precision = item_row.precision("qty") or 3
 	return flt(remaining_stock_qty / conversion_factor, precision)
 
-def set_supplier_on_items(mr_doc, supplier, blank_only=False):
+def set_supplier_on_items(mr_doc, supplier, blank_only=False, persist=True):
 	"""Validate the popup supplier and write it to custom_price_list on the MR items
-	(all of them, or with blank_only just the rows that have no supplier yet)."""
+	(all of them, or with blank_only just the rows that have no supplier yet).
+	With persist=False the value is set only in memory (to build the POs) and is
+	not saved to the Material Request."""
 	disabled = frappe.db.get_value("Supplier", supplier, "disabled")
 
 	if disabled is None:
@@ -232,7 +235,8 @@ def set_supplier_on_items(mr_doc, supplier, blank_only=False):
 		if blank_only and (item.get("custom_price_list") or "").strip():
 			continue
 		item.custom_price_list = supplier
-		item.db_set("custom_price_list", supplier, update_modified=False)
+		if persist:
+			item.db_set("custom_price_list", supplier, update_modified=False)
 
 
 def get_excess_percentage(item_code):
