@@ -65,6 +65,7 @@
   {
    "fieldname": "sales_order",
    "fieldtype": "Link",
+   "in_standard_filter": 1,
    "label": "Sales Order",
    "options": "Sales Order",
    "read_only": 1
@@ -83,6 +84,7 @@
   {
    "fieldname": "article",
    "fieldtype": "Link",
+   "in_standard_filter": 1,
    "label": "Article",
    "options": "Article",
    "read_only": 1
@@ -90,6 +92,7 @@
   {
    "fieldname": "style",
    "fieldtype": "Link",
+   "in_standard_filter": 1,
    "label": "Style",
    "options": "Style",
    "read_only": 1
@@ -136,7 +139,7 @@
    "link_fieldname": "custom_fabric_issue_entry"
   }
  ],
- "modified": "2026-11-16 20:54:08.262681",
+ "modified": "2026-12-14 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Cut To Pack",
  "name": "Fabric Issue Entry",
